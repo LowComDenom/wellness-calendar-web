@@ -7,7 +7,7 @@ export default function Login() {
   let nav = useNavigate()
 
   const tryLogin = async (formData) => {
-    const username = formData.get('email')
+    const username = formData.get('username')
     const password = formData.get('password')
     try {
       await login({ username, password })
@@ -21,7 +21,7 @@ export default function Login() {
     <div className=" flex flex-col items-center m-1">
       <form action={tryLogin} className="bg-gray-300 flex flex-col gap-2 p-2">
         <label>
-          <input type="text" name="email" placeholder="Email" className="bg-gray-100 text-black p-1" required />
+          <input type="text" name="username" placeholder="Username" className="bg-gray-100 text-black p-1" required />
         </label>
         <label>
           <input type="password" name="password" placeholder="Password" className="bg-gray-100 text-black p-1" required />

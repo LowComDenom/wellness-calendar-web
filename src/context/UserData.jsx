@@ -10,7 +10,7 @@ import API from '../utils/api'
 
 export function UserDataProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [selectedNote, setNote] = useState()
+  const [selectedNote, setNote] = useState(null)
   const [dateNotes, setDateNotes] = useState([])
   
   const fetchAllNotes = useCallback(async (token) => {
@@ -105,12 +105,57 @@ export function UserDataProvider({ children }) {
 
     await fetchAllNotes(token)
     await fetchDateNotes(token, note.date)
-    // await fetchNote(note.id) Use the ID returned by the create endpoint, if it provides one, or skip this refresh.
+    // await fetchNote(note.id)
+    // Use the ID returned by the create endpoint, if it provides one, or skip this refresh
   }, [fetchAllNotes, fetchDateNotes])
 
+  const patchNote = useCallback(async (token, note) => {
+    if (!token) throw Error("You aren't logged in.")
+    
+    const res = await fetch(API + '/notes/by-id/' + note.id, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token
+      },
+      body: JSON.stringify(note)
+    })
+
+    const body = await res.text()
+
+    if (!res.ok) {
+      throw new Error(body)
+    }
+
+    await fetchAllNotes(token)
+    await fetchDateNotes(token, note.date)
+    if (note.date !== selectedNote.date)
+      await fetchDateNotes(token, selectedNote.date)
+    await fetchNote(token, note.id)
+  }, [selectedNote, fetchNote, fetchAllNotes, fetchDateNotes])
+  
+  const deleteNote = useCallback(async (token, note) => {
+    if (!token) throw Error("You aren't logged in.")
+    
+    const res = await fetch(API + '/notes/by-id/' + note.id, {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + token }
+    })
+
+    const body = await res.text()
+
+    if (!res.ok) {
+      throw new Error(body)
+    }
+
+    setNote(null)
+    await fetchAllNotes(token)
+    await fetchDateNotes(token, note.date)
+  }, [fetchAllNotes, fetchDateNotes])
+  
   const value = useMemo(() =>
-    ({ notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote }),
-    [notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote]
+    ({ notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote, patchNote, deleteNote }),
+    [notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote, patchNote, deleteNote]
   )
   return <UserDataContext.Provider value={value}>{children}</UserDataContext.Provider>
 }

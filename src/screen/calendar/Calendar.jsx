@@ -16,7 +16,7 @@ export default function Calendar() {
 
   // controls visibility of SideBar
   const [selectedDate, selectDate] = useState(null)
-  
+
   useEffect(() => {
     if (token) fetchAllNotes(token)
   }, [token, fetchAllNotes])
@@ -28,11 +28,11 @@ export default function Calendar() {
     }, {}), [notes]
   )
 
-  // generated date information that allows components to fill out 18 calendar months
+  // Generated date information that allows components to fill out 24 calendar months.
   const months = useMemo(() => {
       const currentYear = new Date().getFullYear()
 
-      return Array.from({ length: 18 }, (_, i) => {
+      return Array.from({ length: 24 }, (_, i) => {
         const firstDay = new Date(currentYear, i, 1)
         const year = firstDay.getFullYear()
         const monthIndex = firstDay.getMonth()
@@ -48,9 +48,9 @@ export default function Calendar() {
           startWeekday: firstDay.getDay(),
         }
       })
-    }, [])
+  }, [])
 
-  if (!token) return <p className='text-center'>Sign in to use this page.</p>
+  if (!token) return <p className='text-7xl text-center'>Sign in to use this page.</p>
 
   return (
     <div className='flex flex-row self-center justify-center'>

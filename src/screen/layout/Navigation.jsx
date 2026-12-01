@@ -31,7 +31,6 @@ function NavButton({ to, children }) {
 export function Footer() {
   return <footer className='bg-violet-400 flex flex-col shrink-0 p-1'>
     <div className='flex justify-evenly'>
-      <FootLink to='/about'>About</FootLink>
       <FootLink to='https://github.com/LowComDenom/wellness-calendar'>Github</FootLink>
     </div>
     <p className='text-white self-center'>Version 0.0</p>
@@ -40,7 +39,7 @@ export function Footer() {
 
 function FootLink({ to, children }) {
   return (
-    <Link to={to} className='text-white'>
+    <Link to={to} target='_blank' rel='noreferrer' className='text-white'>
       {children}
     </Link>
   )

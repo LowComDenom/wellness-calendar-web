@@ -1,1 +1,0 @@
-// full note view component

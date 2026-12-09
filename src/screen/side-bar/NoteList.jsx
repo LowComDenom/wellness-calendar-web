@@ -1,9 +1,21 @@
-import useUserData from '../../context/useUserData'
+import NotePreview from '../notes/NotePreview'
 
 /**
- * @returns List out the notes for given date
+ * @returns List out the notes for a given date
  */
-export default function NoteList({ date }) {
-  return <>
-  </>
+export default function NoteList({ notes }) {
+
+  return (
+    <div className='flex flex-col gap-1'>
+      {notes.map((note) =>
+        <NotePreview
+          key={note.id}
+          title={note.title}
+          type={note.type}
+          description={note.description}
+          id = {note.id}
+        />
+      )}
+    </div>
+  )
 }

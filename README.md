@@ -2,7 +2,7 @@ __Wiki in main repo (tbd) : https://github.com/LowComDenom/wellness-calendar__
 
 # To-do
 
-- [ ] Components to allow users to add / delete / patch notes
+- [x] Components to allow users to add / delete / patch notes
 - [ ] Make UI visually appealing
 - [ ] Change the calendar component to start with no months and prompt the user to add months incrementally as they create notes. This requires that the calendar be generated depending on note dates instead of being ridged
 

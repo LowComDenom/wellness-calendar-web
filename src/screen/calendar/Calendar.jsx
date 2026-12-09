@@ -1,11 +1,10 @@
-import { useMemo, useEffect } from 'react'
+import { useMemo, useEffect, useState } from 'react'
 
 import useAccount from '../../context/useAccount'
 import useUserData from '../../context/useUserData'
 
 import Month from './Month'
 import SideBar from '../side-bar/SideBar'
-import { useState } from 'react'
 
 /**
  * @returns The entire calendar view
@@ -13,6 +12,9 @@ import { useState } from 'react'
 export default function Calendar() {
   const { token } = useAccount()
   const { notes, fetchAllNotes } = useUserData()
+
+  // controls note creation
+  const [noteStatus, setNoteStatus] = useState(false)
 
   // controls visibility of SideBar
   const [selectedDate, selectDate] = useState(null)
@@ -56,13 +58,22 @@ export default function Calendar() {
     <div className='flex flex-row self-center justify-center'>
       <div className='flex flex-col items-center min-h-0 gap-4'>
         {months.map(month => (
-          <Month key={`${month.year}-${month.monthIndex}`} {...month}
+          <Month
+            key={`${month.year}-${month.monthIndex}`} {...month}
             noteCounts={noteCounts}
             onSelect={selectDate}
+            setNoteStatus={setNoteStatus}
           />
         ))}
       </div>
-      {selectedDate && <SideBar onSelect={selectDate} date={selectedDate} />}
+      {selectedDate &&
+        <SideBar
+          onSelect={selectDate}
+          date={selectedDate}
+          setNoteStatus={setNoteStatus}
+          noteStatus={noteStatus}
+        />
+      }
     </div>
   )
 }

@@ -4,7 +4,7 @@ import DayPreview from './DayPreview'
  * 
  * @returns calendar month component
  */
-export default function Month({ year, name, monthIndex, startWeekday, dayCount, noteCounts, onSelect}) {
+export default function Month({ year, name, monthIndex, startWeekday, dayCount, noteCounts, onSelect, setNoteStatus}) {
   /*
     generates the amount of cells needed to start the month on the correct weekday
   */ 
@@ -36,7 +36,13 @@ export default function Month({ year, name, monthIndex, startWeekday, dayCount, 
 
         {cells.map((cell, i) =>
           cell ? (
-            <DayPreview key={cell.date} day={cell.day} date={cell.date} count={noteCounts[cell.date] ?? 0} onSelect={onSelect} />
+            <DayPreview
+              key={cell.date} day={cell.day}
+              date={cell.date}
+              count={noteCounts[cell.date] ?? 0}
+              onSelect={onSelect}
+              setNoteStatus={setNoteStatus}
+            />
           ) : (
             <div key={`empty-${i}`} aria-hidden="true" />
           )

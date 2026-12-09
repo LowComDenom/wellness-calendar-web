@@ -12,7 +12,8 @@ export function UserDataProvider({ children }) {
   const [notes, setNotes] = useState([])
   const [selectedNote, setNote] = useState(null)
   const [dateNotes, setDateNotes] = useState([])
-  
+  const [error, setError] = useState('')
+
   const fetchAllNotes = useCallback(async (token) => {
     try {
       const res = await fetch(API + '/notes', {
@@ -27,10 +28,10 @@ export function UserDataProvider({ children }) {
       if (!res.ok) {
         throw new Error(body)
       }
-      
+
       const result = JSON.parse(body)
-      
-      setNotes(result) 
+
+      setNotes(result)
     } catch (e) {
       console.error(e)
       setNotes([])
@@ -51,10 +52,10 @@ export function UserDataProvider({ children }) {
       if (!res.ok) {
         throw new Error(body)
       }
-      
+
       const result = JSON.parse(body)
-      
-      setDateNotes(result) 
+
+      setDateNotes(result)
     } catch (e) {
       console.error(e)
       setDateNotes([])
@@ -75,9 +76,9 @@ export function UserDataProvider({ children }) {
       if (!res.ok) {
         throw new Error(body)
       }
-      
+
       const result = JSON.parse(body)
-      
+
       setNote(result)
     } catch (e) {
       console.error(e)
@@ -87,7 +88,7 @@ export function UserDataProvider({ children }) {
 
   const newNote = useCallback(async (token, note) => {
     if (!token) throw Error("You aren't logged in.")
-    
+
     const res = await fetch(API + '/notes', {
       method: 'POST',
       headers: {
@@ -111,7 +112,7 @@ export function UserDataProvider({ children }) {
 
   const patchNote = useCallback(async (token, note) => {
     if (!token) throw Error("You aren't logged in.")
-    
+
     const res = await fetch(API + '/notes/by-id/' + note.id, {
       method: 'PATCH',
       headers: {
@@ -133,10 +134,10 @@ export function UserDataProvider({ children }) {
       await fetchDateNotes(token, selectedNote.date)
     await fetchNote(token, note.id)
   }, [selectedNote, fetchNote, fetchAllNotes, fetchDateNotes])
-  
+
   const deleteNote = useCallback(async (token, note) => {
     if (!token) throw Error("You aren't logged in.")
-    
+
     const res = await fetch(API + '/notes/by-id/' + note.id, {
       method: 'DELETE',
       headers: { Authorization: 'Bearer ' + token }
@@ -152,10 +153,10 @@ export function UserDataProvider({ children }) {
     await fetchAllNotes(token)
     await fetchDateNotes(token, note.date)
   }, [fetchAllNotes, fetchDateNotes])
-  
+
   const value = useMemo(() =>
-    ({ notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote, patchNote, deleteNote }),
-    [notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote, patchNote, deleteNote]
+    ({ notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote, patchNote, deleteNote, error, setError }),
+    [notes, setNotes, dateNotes, setDateNotes, selectedNote, setNote, fetchAllNotes, fetchDateNotes, fetchNote, newNote, patchNote, deleteNote, error, setError]
   )
   return <UserDataContext.Provider value={value}>{children}</UserDataContext.Provider>
 }

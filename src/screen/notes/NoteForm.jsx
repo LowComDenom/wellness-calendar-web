@@ -22,7 +22,6 @@ const NOTE_TYPES = ['NUTRITION', 'FITNESS', 'HYDRATION']
 const MEAL_TYPES = ['Breakfast', 'Brunch', 'Lunch', 'Dinner', 'Snack', 'Dessert']
 const TIME_FIELDS = new Set(['Planned meal time', 'Actual meal time'])
 const YES_NO_FIELDS = new Set(['Walked after meal?'])
-const REMOVED_NUTRITION_FIELDS = new Set(['Snacking?'])
 
 function normalizeTimeValue(value) {
   if (typeof value !== 'string') return ''
@@ -57,23 +56,32 @@ function normalizeFieldValue(title, value) {
   return value ?? ''
 }
 
-function makeDefaultFields(type) {
-  return (FIELDS_BY_TYPE[type] ?? []).map((title) => ({
+function reconcileFieldsForType(type, existingFields = []) {
+  const allowedTitles = FIELDS_BY_TYPE[type]
+  if (!allowedTitles) return []
+
+  const existingByTitle = new Map(
+    existingFields
+      .filter((field) => field && typeof field.title === 'string')
+      .map((field) => [field.title, field.value])
+  )
+
+  return allowedTitles.map((title) => ({
     title,
-    value: '',
+    value: normalizeFieldValue(title, existingByTitle.get(title) ?? ''),
   }))
+}
+
+function hasIncompatibleFields(note) {
+  if (!note?.fields) return false
+  const type = (note.type ?? '').toUpperCase()
+  const allowed = new Set(FIELDS_BY_TYPE[type] ?? [])
+  return note.fields.some((field) => !allowed.has(field?.title))
 }
 
 function makeForm(note, currentDate) {
   const type = (note?.type ?? '').toUpperCase()
-  const fields = note?.fields
-    ? note.fields
-        .filter((field) => !(type === 'NUTRITION' && REMOVED_NUTRITION_FIELDS.has(field.title)))
-        .map((field) => ({
-          title: field.title,
-          value: normalizeFieldValue(field.title, field.value),
-        }))
-    : makeDefaultFields(type)
+  const fields = reconcileFieldsForType(type, note?.fields ?? [])
 
   return {
     date: note?.date ?? currentDate ?? '',
@@ -165,10 +173,11 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
   const { newNote, patchNote, deleteNote } = useUserData()
 
   const initialForm = useMemo(() => makeForm(note, currentDate), [note, currentDate])
+  const hadIncompatibleFields = useMemo(() => hasIncompatibleFields(note), [note])
   const [form, setForm] = useState(() => initialForm)
   const [error, setError] = useState('')
 
-  const hasChanges = !note || !areFormsEqual(form, initialForm)
+  const hasChanges = !note || hadIncompatibleFields || !areFormsEqual(form, initialForm)
 
   const updateField = (name, value) => {
     setForm((previous) => ({ ...previous, [name]: value }))
@@ -176,17 +185,11 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
 
   const updateType = (nextType) => {
     const normalizedType = nextType.toUpperCase()
-    setForm((previous) => {
-      const hasTypedFieldValues = previous.fields.some((field) => field.value?.trim())
-      return {
-        ...previous,
-        type: normalizedType,
-        fields:
-          !note && !hasTypedFieldValues
-            ? makeDefaultFields(normalizedType)
-            : previous.fields,
-      }
-    })
+    setForm((previous) => ({
+      ...previous,
+      type: normalizedType,
+      fields: reconcileFieldsForType(normalizedType, previous.fields),
+    }))
   }
 
   const updateNoteField = (index, value) => {
@@ -203,10 +206,11 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
     if (note && !hasChanges) return
     setError('')
 
+    const normalizedType = form.type.trim().toUpperCase()
     const payload = {
       ...form,
-      type: form.type.trim().toUpperCase(),
-      fields: form.fields.map(({ title, value }) => ({ title, value })),
+      type: normalizedType,
+      fields: reconcileFieldsForType(normalizedType, form.fields),
     }
 
     try {

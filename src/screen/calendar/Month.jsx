@@ -1,35 +1,54 @@
+import { memo, useMemo } from 'react'
+
 import DayPreview from './DayPreview'
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
 /**
- * 
  * @returns calendar month component
  */
-export default function Month({ year, name, monthIndex, startWeekday, dayCount, noteCounts, onSelect, setNoteStatus}) {
-  /*
-    generates the amount of cells needed to start the month on the correct weekday
-  */ 
-  const cellCount = Math.ceil((startWeekday + dayCount) / 7) * 7
-
-  const cells = Array.from({ length: cellCount }, (_, i) => {
-    const day = i - startWeekday + 1
-
-    if (day < 1 || day > dayCount) return null
-
+const Month = memo(function Month({
+  year,
+  name,
+  monthIndex,
+  startWeekday,
+  dayCount,
+  todayIso,
+  noteCounts,
+  selectedDate,
+  onOpenDay,
+  onAddNote,
+}) {
+  const cells = useMemo(() => {
+    const cellCount = Math.ceil((startWeekday + dayCount) / 7) * 7
     const month = String(monthIndex + 1).padStart(2, '0')
-    const dayOfMonth = String(day).padStart(2, '0')
 
-    return {
-      day,
-      date: `${year}-${month}-${dayOfMonth}`,
-    }
-  })
+    return Array.from({ length: cellCount }, (_, i) => {
+      const day = i - startWeekday + 1
+      if (day < 1 || day > dayCount) return null
+
+      const dayOfMonth = String(day).padStart(2, '0')
+      return {
+        day,
+        date: `${year}-${month}-${dayOfMonth}`,
+      }
+    })
+  }, [year, monthIndex, startWeekday, dayCount])
 
   return (
-    <div className="bg-white border-3 rounded-md p-2">
-      <h2 className="text-2xl">{name}</h2>
-      <div className="grid grid-flow-row grid-cols-7 gap-1.5">
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((weekday) => (
-          <div key={weekday} className="text-center font-medium">
+    <section className="glass-surface calendar-month w-full rounded-[2rem] p-4 sm:p-6">
+      <div className="mb-4 flex items-center justify-between px-1">
+        <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+          {name}
+        </h2>
+      </div>
+
+      <div className="grid grid-flow-row grid-cols-7 gap-2">
+        {WEEKDAYS.map((weekday) => (
+          <div
+            key={weekday}
+            className="pb-1 text-center text-xs font-semibold uppercase tracking-wider text-slate-500"
+          >
             {weekday}
           </div>
         ))}
@@ -37,17 +56,22 @@ export default function Month({ year, name, monthIndex, startWeekday, dayCount, 
         {cells.map((cell, i) =>
           cell ? (
             <DayPreview
-              key={cell.date} day={cell.day}
+              key={cell.date}
+              day={cell.day}
               date={cell.date}
               count={noteCounts[cell.date] ?? 0}
-              onSelect={onSelect}
-              setNoteStatus={setNoteStatus}
+              isToday={cell.date === todayIso}
+              isSelected={selectedDate === cell.date}
+              onOpenDay={onOpenDay}
+              onAddNote={onAddNote}
             />
           ) : (
-            <div key={`empty-${i}`} aria-hidden="true" />
+            <div key={`empty-${i}`} aria-hidden="true" className="min-h-[4.75rem]" />
           )
         )}
       </div>
-    </div>
+    </section>
   )
-}
+})
+
+export default Month

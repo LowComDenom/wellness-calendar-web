@@ -1,6 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#e9f4ed" />
-  <rect x="13" y="15" width="38" height="36" rx="8" fill="#fff" stroke="#44775b" stroke-width="3" />
-  <path d="M13 25h38M23 11v9M41 11v9" fill="none" stroke="#44775b" stroke-width="3" stroke-linecap="round" />
-  <path d="M32 42c-7-4-9-9-5-12 3-2 6 0 7 3 1-3 4-5 7-3 4 3 2 8-5 12l-2 1z" fill="#83b995" stroke="#44775b" stroke-width="1.5" stroke-linejoin="round" />
+  <defs>
+    <!-- Luminous liquid glass base gradient matching the app's primary indigo-violet-aqua palette -->
+    <linearGradient id="bg" x1="8" y1="6" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5b73f8" />
+      <stop offset="52%" stop-color="#7c56f0" />
+      <stop offset="100%" stop-color="#34bfd6" />
+    </linearGradient>
+
+    <!-- Soft mint-aqua ambient refraction glow -->
+    <radialGradient id="glow" cx="76%" cy="80%" r="58%">
+      <stop offset="0%" stop-color="#7ef2d4" stop-opacity="0.72" />
+      <stop offset="60%" stop-color="#7ef2d4" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#7ef2d4" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Upper specular glass sheen -->
+    <linearGradient id="sheen" x1="32" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Specular rim highlight -->
+    <linearGradient id="rim" x1="12" y1="4" x2="52" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.72" />
+    </linearGradient>
+
+    <!-- Frosted calendar pane fill -->
+    <linearGradient id="card" x1="14" y1="16" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.22" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer liquid-glass squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#glow)" />
+  <path d="M20 3h24c9.4 0 17 7.6 17 17v4c-14 5.5-44 5.5-58 0v-4C3 10.6 10.6 3 20 3z" fill="url(#sheen)" />
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="none" stroke="url(#rim)" stroke-width="2" />
+
+  <!-- Frosted glass calendar card -->
+  <rect x="14" y="17" width="36" height="33" rx="8.5" fill="url(#card)" stroke="#ffffff" stroke-opacity="0.9" stroke-width="2.5" />
+  <path d="M15 26.5h34" stroke="#ffffff" stroke-opacity="0.88" stroke-width="2.2" />
+
+  <!-- Calendar rings -->
+  <path d="M23.5 12.5v7.5M40.5 12.5v7.5" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" />
+
+  <!-- Luminous wellness heart emblem -->
+  <path
+    d="M32 44.5c-5.8-3.4-8.5-7.4-6.4-10.7 1.6-2.5 4.9-2 6.4 0.6 1.5-2.6 4.8-3.1 6.4-0.6 2.1 3.3-0.6 7.3-6.4 10.7z"
+    fill="#ffffff"
+    fill-opacity="0.95"
+  />
 </svg>

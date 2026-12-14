@@ -32,9 +32,11 @@ export function UserDataProvider({ children }) {
       const result = JSON.parse(body)
 
       setNotes(result)
+      return result
     } catch (e) {
       console.error(e)
       setNotes([])
+      return []
     }
   }, [])
 

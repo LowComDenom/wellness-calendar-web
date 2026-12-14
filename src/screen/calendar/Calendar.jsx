@@ -309,7 +309,7 @@ export default function Calendar() {
           )}
         </div>
 
-        <div className="flex w-full flex-col gap-5 pb-[max(10rem,calc(50dvh-12rem))]">
+        <div className="flex w-full flex-col gap-5 pb-[max(10rem,calc(50dvh-12rem))] pt-[max(0px,calc(50dvh-19.5rem))]">
           {months.map((month, index) => (
             <div
               key={`${month.year}-${month.monthIndex}`}

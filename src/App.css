@@ -115,12 +115,18 @@
     z-index: 1;
   }
 
-  /* Skip off-screen layout/paint and avoid per-frame backdrop-filter over smooth canvas */
+  /* Skip off-screen layout/paint on month wrapper slots */
+  .calendar-month-slot {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 460px;
+  }
+
+  /* Avoid per-frame backdrop-filter on scrolling month cards over smooth canvas */
   .calendar-month {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 460px;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
   }
 
   /* Nested glass surfaces omit redundant backdrop-filter to keep scrolling fast */

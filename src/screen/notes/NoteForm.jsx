@@ -165,7 +165,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus 
         </label>
       ))}
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className='text-red-400' >{error}</p>}
 
       <button type="submit" className="bg-green-400 p-1">
         {note ? 'Save' : 'Create note'}

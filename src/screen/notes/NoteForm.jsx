@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import useAccount from '../../context/useAccount'
 import useUserData from '../../context/useUserData'
@@ -84,6 +84,24 @@ function makeForm(note, currentDate) {
   }
 }
 
+function areFormsEqual(a, b) {
+  if (
+    a.date !== b.date ||
+    a.title !== b.title ||
+    a.type !== b.type ||
+    a.description !== b.description ||
+    a.fields.length !== b.fields.length
+  ) {
+    return false
+  }
+
+  return a.fields.every(
+    (field, index) =>
+      field.title === b.fields[index].title &&
+      (field.value ?? '') === (b.fields[index].value ?? '')
+  )
+}
+
 function GlassSelect({
   name,
   value,
@@ -146,8 +164,11 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
   const { token } = useAccount()
   const { newNote, patchNote, deleteNote } = useUserData()
 
-  const [form, setForm] = useState(() => makeForm(note, currentDate))
+  const initialForm = useMemo(() => makeForm(note, currentDate), [note, currentDate])
+  const [form, setForm] = useState(() => initialForm)
   const [error, setError] = useState('')
+
+  const hasChanges = !note || !areFormsEqual(form, initialForm)
 
   const updateField = (name, value) => {
     setForm((previous) => ({ ...previous, [name]: value }))
@@ -179,6 +200,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    if (note && !hasChanges) return
     setError('')
 
     const payload = {
@@ -353,18 +375,31 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
         </p>
       )}
 
-      <div className="mt-1 flex gap-2">
-        <button type="submit" className="glass-btn-primary flex-1 rounded-full py-2 text-sm">
-          {note ? 'Save' : 'Create note'}
-        </button>
-        <button
-          type="button"
-          disabled={!note}
-          onClick={() => deleteNote(token, note)}
-          className="glass-btn-danger rounded-full px-4 py-2 text-sm"
+      <div className="mt-1 flex items-center">
+        <div
+          aria-hidden={Boolean(note && !hasChanges)}
+          className={`save-btn-slot ${!note || hasChanges ? 'save-btn-slot-visible' : ''}`}
         >
-          Delete
-        </button>
+          <button
+            type="submit"
+            disabled={Boolean(note && !hasChanges)}
+            tabIndex={note && !hasChanges ? -1 : 0}
+            className="glass-btn-primary w-full whitespace-nowrap rounded-full py-2 text-sm"
+          >
+            {note ? 'Save' : 'Create note'}
+          </button>
+        </div>
+        {note && (
+          <button
+            type="button"
+            onClick={() => deleteNote(token, note)}
+            className={`glass-btn-danger delete-btn-slot whitespace-nowrap rounded-full px-4 py-2 text-sm ${
+              !hasChanges ? 'delete-btn-slot-expanded' : ''
+            }`}
+          >
+            Delete
+          </button>
+        )}
       </div>
     </form>
   )

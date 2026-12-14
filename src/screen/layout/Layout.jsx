@@ -1,8 +1,11 @@
-import { Outlet } from "react-router"
+import { Outlet, useLocation } from "react-router"
 
 import { TopBar, Footer } from "./Navigation"
 
 export default function Layout() {
+  const { pathname } = useLocation()
+  const hideFooter = pathname.replace(/\/+$/, "") === "/calendar"
+
   return (
     <div className="glass-canvas relative flex h-dvh flex-col overflow-hidden">
       <TopBar />
@@ -11,7 +14,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <Footer />
+      {!hideFooter && <Footer />}
     </div>
   )
 }

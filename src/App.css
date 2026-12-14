@@ -346,4 +346,150 @@
     border: 2px solid transparent;
     background-clip: content-box;
   }
+
+  /* Sidebar slot smoothly slides the calendar aside on desktop open/close */
+  .sidebar-slot {
+    width: 0;
+  }
+
+  /* Sidebar entrance & exit animations (bottom sheet on mobile, right slide on desktop) */
+  .sidebar-enter {
+    animation: sidebarEnterMobile 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sidebar-exit {
+    animation: sidebarExitMobile 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    pointer-events: none;
+  }
+
+  @media (min-width: 64rem) {
+    .sidebar-slot {
+      flex-shrink: 0;
+      align-self: flex-start;
+      height: 100%;
+      width: 0;
+      margin-left: 0;
+      pointer-events: none;
+      transition:
+        width 160ms cubic-bezier(0.4, 0, 0.2, 1),
+        margin-left 160ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar-slot-open {
+      width: 24rem;
+      margin-left: 1.5rem;
+      pointer-events: auto;
+      transition:
+        width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-left 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar-enter {
+      animation: sidebarEnterDesktop 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar-exit {
+      animation: sidebarExitDesktop 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+  }
+
+  /* Smooth Save button reveal beside Delete button */
+  .save-btn-slot {
+    display: flex;
+    min-width: 0;
+    flex: 0 1 0px;
+    padding-block: 8px;
+    margin-block: -8px;
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0) scale(0.92);
+    overflow: hidden;
+    pointer-events: none;
+    transition:
+      flex-grow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease,
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .save-btn-slot-visible {
+    flex-grow: 1;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+  }
+
+  .delete-btn-slot {
+    flex: 0 0 5.5rem;
+    margin-left: 0;
+    transition:
+      flex-grow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      margin-left 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 140ms ease,
+      opacity 140ms ease;
+  }
+
+  .save-btn-slot-visible + .delete-btn-slot {
+    margin-left: 0.5rem;
+  }
+
+  .delete-btn-slot-expanded {
+    flex-grow: 1;
+  }
+}
+
+@keyframes sidebarEnterMobile {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sidebarEnterDesktop {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sidebarExitMobile {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.97);
+  }
+}
+
+@keyframes sidebarExitDesktop {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-enter,
+  .sidebar-exit {
+    animation: none;
+  }
+
+  .sidebar-slot,
+  .save-btn-slot,
+  .delete-btn-slot {
+    transition: none;
+  }
 }

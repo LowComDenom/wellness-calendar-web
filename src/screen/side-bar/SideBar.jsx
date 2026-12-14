@@ -7,14 +7,16 @@ import NoteList from './NoteList'
  * @returns Side bar component that allows creating, editing, and deleting notes
  */
 export default function SideBar({
-  onSelect,
   date,
+  isClosing,
+  onClose,
+  onCloseComplete,
   isCreating,
   setCreating,
   setNoteStatus,
   noteStatus,
 }) {
-  const { setNote, selectedNote, dateNotes, setDateNotes } = useUserData()
+  const { setNote, selectedNote, dateNotes } = useUserData()
 
   const handleSelectNote = () => {
     setCreating(false)
@@ -22,7 +24,16 @@ export default function SideBar({
   }
 
   return (
-    <aside className="glass-elevated absolute inset-x-0 bottom-0 z-30 flex max-h-[80%] flex-col overflow-hidden rounded-[2rem] p-5 lg:relative lg:inset-x-auto lg:bottom-auto lg:z-20 lg:max-h-full lg:w-96 lg:shrink-0 lg:self-start">
+    <aside
+      onAnimationEnd={(event) => {
+        if (isClosing && event.target === event.currentTarget) {
+          onCloseComplete()
+        }
+      }}
+      className={`glass-elevated ${
+        isClosing ? 'sidebar-exit' : 'sidebar-enter'
+      } absolute inset-x-0 bottom-0 z-30 flex max-h-[80%] flex-col overflow-hidden rounded-[2rem] p-5 lg:relative lg:inset-x-auto lg:bottom-auto lg:z-20 lg:max-h-full lg:w-96 lg:shrink-0 lg:self-start`}
+    >
       <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-700">
@@ -34,13 +45,7 @@ export default function SideBar({
         <button
           type="button"
           aria-label="Close sidebar"
-          onClick={() => {
-            onSelect(null)
-            setNote(null)
-            setDateNotes(null)
-            setNoteStatus(false)
-            setCreating(false)
-          }}
+          onClick={onClose}
           className="glass-btn h-8 w-8 rounded-full text-sm font-semibold text-slate-600"
         >
           ✕

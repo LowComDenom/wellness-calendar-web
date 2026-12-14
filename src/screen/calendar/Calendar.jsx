@@ -14,7 +14,7 @@ const TODAY_ISO = (() => {
   return `${y}-${m}-${d}`
 })()
 
-const VANISH_MARGIN = 12
+const VANISH_MARGIN = 10
 
 function getLatestNoteDate(notes) {
   let latest = null
@@ -42,12 +42,14 @@ export default function Calendar() {
   const [noteStatus, setNoteStatus] = useState(false)
   // controls visibility of SideBar
   const [selectedDate, selectDate] = useState(null)
+  const [isClosingSidebar, setClosingSidebar] = useState(false)
 
   const scrollContainerRef = useRef(null)
   const monthSlotRefs = useRef([])
   const yearRef = useRef(year)
   const hasAutoScrolledRef = useRef(false)
   const pendingScrollRef = useRef(null)
+  const closeSidebarTimerRef = useRef(null)
 
   useEffect(() => {
     yearRef.current = year
@@ -231,8 +233,46 @@ export default function Calendar() {
     }
   }, [year, token, selectedDate])
 
+  useEffect(() => {
+    return () => {
+      if (closeSidebarTimerRef.current !== null) {
+        window.clearTimeout(closeSidebarTimerRef.current)
+      }
+    }
+  }, [])
+
+  const finishCloseSidebar = useCallback(() => {
+    if (closeSidebarTimerRef.current !== null) {
+      window.clearTimeout(closeSidebarTimerRef.current)
+      closeSidebarTimerRef.current = null
+    }
+    setClosingSidebar(false)
+    selectDate(null)
+    setNote(null)
+    setDateNotes(null)
+    setNoteStatus(false)
+    setCreating(false)
+  }, [setDateNotes, setNote])
+
+  const handleCloseSidebar = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishCloseSidebar()
+      return
+    }
+    setClosingSidebar(true)
+    if (closeSidebarTimerRef.current !== null) {
+      window.clearTimeout(closeSidebarTimerRef.current)
+    }
+    closeSidebarTimerRef.current = window.setTimeout(finishCloseSidebar, 180)
+  }, [finishCloseSidebar])
+
   const handleOpenDay = useCallback(
     (date) => {
+      if (closeSidebarTimerRef.current !== null) {
+        window.clearTimeout(closeSidebarTimerRef.current)
+        closeSidebarTimerRef.current = null
+      }
+      setClosingSidebar(false)
       selectDate(date)
       fetchDateNotes(token, date)
       setCreating(false)
@@ -244,6 +284,11 @@ export default function Calendar() {
 
   const handleAddNote = useCallback(
     (date, hasNotes) => {
+      if (closeSidebarTimerRef.current !== null) {
+        window.clearTimeout(closeSidebarTimerRef.current)
+        closeSidebarTimerRef.current = null
+      }
+      setClosingSidebar(false)
       selectDate(date)
       setNote(null)
       setCreating(true)
@@ -257,7 +302,7 @@ export default function Calendar() {
   if (!token) return null
 
   return (
-    <div className="relative mx-auto flex h-full w-full max-w-6xl items-start justify-center gap-6">
+    <div className="relative mx-auto flex h-full w-full max-w-[74rem] items-start justify-center">
       <div
         ref={scrollContainerRef}
         className="glass-scroll flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col items-center gap-5 overflow-y-auto px-2 pb-28 pt-1"
@@ -316,16 +361,20 @@ export default function Calendar() {
         </div>
       </div>
 
-      {selectedDate && (
-        <SideBar
-          onSelect={selectDate}
-          date={selectedDate}
-          isCreating={isCreating}
-          setCreating={setCreating}
-          setNoteStatus={setNoteStatus}
-          noteStatus={noteStatus}
-        />
-      )}
+      <div className={`sidebar-slot ${selectedDate && !isClosingSidebar ? 'sidebar-slot-open' : ''}`}>
+        {selectedDate && (
+          <SideBar
+            date={selectedDate}
+            isClosing={isClosingSidebar}
+            onClose={handleCloseSidebar}
+            onCloseComplete={finishCloseSidebar}
+            isCreating={isCreating}
+            setCreating={setCreating}
+            setNoteStatus={setNoteStatus}
+            noteStatus={noteStatus}
+          />
+        )}
+      </div>
     </div>
   )
 }

@@ -7,10 +7,29 @@ const TYPE_STYLES = {
   HYDRATION: 'glass-tag-hydration',
 }
 
+const PREVIEW_FIELDS_BY_TYPE = {
+  NUTRITION: ['Actual meal time'],
+  HYDRATION: ['Fluid type', 'Volume'],
+  FITNESS: ['Activity', 'Duration'],
+}
+
+function formatTimeDisplay(value) {
+  if (typeof value !== 'string') return ''
+  const trimmed = value.trim()
+  const match = trimmed.match(/^(\d{2}):(\d{2})(?::\d{2})?$/)
+  if (!match) return trimmed
+
+  const hours24 = Number(match[1])
+  const minutes = match[2]
+  const period = hours24 >= 12 ? 'PM' : 'AM'
+  const hours12 = hours24 % 12 || 12
+  return `${hours12}:${minutes} ${period}`
+}
+
 /**
  * @returns Reduced detail note component for use in list-like components
  */
-export default function NotePreview({ id, title, type, description, onSelect }) {
+export default function NotePreview({ id, title, type, description, fields, onSelect }) {
   const { fetchNote, selectedNote } = useUserData()
   const { token } = useAccount()
 
@@ -18,6 +37,19 @@ export default function NotePreview({ id, title, type, description, onSelect }) 
   const isSelected = selectedNote?.id === id
   const tagClass =
     TYPE_STYLES[normalizedType] ?? 'bg-white/50 border border-white/60 text-slate-700'
+
+  const previewDetails = (PREVIEW_FIELDS_BY_TYPE[normalizedType] ?? [])
+    .map((fieldTitle) => {
+      const match = fields?.find((field) => field?.title === fieldTitle)
+      const rawValue = typeof match?.value === 'string' ? match.value.trim() : ''
+      if (!rawValue) return null
+
+      return {
+        title: fieldTitle,
+        value: fieldTitle === 'Actual meal time' ? formatTimeDisplay(rawValue) : rawValue,
+      }
+    })
+    .filter(Boolean)
 
   return (
     <button
@@ -42,10 +74,31 @@ export default function NotePreview({ id, title, type, description, onSelect }) 
           {normalizedType}
         </span>
       </div>
-      {description && (
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-          {description}
-        </p>
+      {(description || previewDetails.length > 0) && (
+        <div className="mt-1.5 flex items-start justify-between gap-2.5">
+          {description && (
+            <p className="min-w-0 flex-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+              {description}
+            </p>
+          )}
+          {previewDetails.length > 0 && (
+            <div
+              className={`flex shrink-0 flex-col gap-1 ${
+                description ? 'max-w-[48%] items-end text-right' : 'max-w-full items-start text-left'
+              }`}
+            >
+              {previewDetails.map((detail) => (
+                <span
+                  key={detail.title}
+                  title={detail.title}
+                  className="max-w-full truncate rounded-lg border border-white/70 bg-white/55 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                >
+                  {detail.value}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </button>
   )

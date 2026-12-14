@@ -12,6 +12,7 @@ export default function NoteList({ notes, onSelectNote }) {
           title={note.title}
           type={note.type}
           description={note.description}
+          fields={note.fields}
           id={note.id}
           onSelect={onSelectNote}
         />

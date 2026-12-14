@@ -28,7 +28,7 @@ export default function NotePreview({ id, title, type, description, onSelect }) 
       }}
       className={`glass-subtle w-full rounded-2xl p-3.5 text-left transition-all duration-150 cursor-pointer ${
         isSelected
-          ? 'ring-2 ring-indigo-500/70 bg-white/75 shadow-sm'
+          ? 'ring-2 ring-inset ring-indigo-500/75 border-indigo-400/70 bg-white/80 shadow-sm'
           : 'hover:-translate-y-0.5 hover:bg-white/65'
       }`}
     >

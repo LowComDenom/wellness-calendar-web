@@ -250,6 +250,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
       <label className="flex flex-col gap-1">
         <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
           Date
+          <span aria-hidden="true" className="ml-0.5 text-rose-500">*</span>
         </span>
         <input
           name="date"
@@ -276,6 +277,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
       <label className="flex flex-col gap-1">
         <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
           Type
+          <span aria-hidden="true" className="ml-0.5 text-rose-500">*</span>
         </span>
         <GlassSelect
           name="type"
@@ -304,7 +306,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
         if (field.title === 'Meal type') {
           return (
             <label key={field.title} className="flex flex-col gap-1">
-              <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+              <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">{field.title}</span>
               <GlassSelect
                 name="meal-type"
                 value={field.value}
@@ -319,7 +321,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
         if (TIME_FIELDS.has(field.title)) {
           return (
             <label key={field.title} className="flex flex-col gap-1">
-              <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+              <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">{field.title}</span>
               <input
                 type="time"
                 value={field.value ?? ''}
@@ -334,7 +336,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
           const selected = normalizeYesNo(field.value)
           return (
             <div key={field.title} role="group" aria-label={field.title} className="flex flex-col gap-1.5">
-              <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+              <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">{field.title}</span>
               <div className="grid grid-cols-2 gap-2">
                 {['Yes', 'No'].map((option) => (
                   <button
@@ -356,7 +358,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
 
         return (
           <label key={field.title} className="flex flex-col gap-1">
-            <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+            <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">{field.title}</span>
             <input
               value={field.value ?? ''}
               onChange={(event) => updateNoteField(index, event.target.value)}
@@ -374,6 +376,11 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus,
           {error}
         </p>
       )}
+
+      <p className="pl-1 text-[11px] font-medium text-slate-500">
+        <span aria-hidden="true" className="mr-0.5 text-rose-500">*</span>
+        Required
+      </p>
 
       <div className="mt-1 flex items-center">
         <div

@@ -26,16 +26,13 @@ export default function Landing() {
   return (
     <div className="mx-auto flex min-h-full max-w-5xl flex-col items-center justify-center gap-6 py-6 sm:py-10">
       <section className="glass-elevated w-full rounded-[2rem] p-8 text-center sm:p-12">
-        <span className="glass-subtle inline-flex items-center rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest text-indigo-700">
-          Interactive Lifestyle Notebook
-        </span>
 
         <h1 className="mt-5 bg-gradient-to-r from-slate-900 via-indigo-900 to-teal-800 bg-clip-text text-4xl font-semibold tracking-tight text-transparent sm:text-6xl">
           Wellness Calendar
         </h1>
 
         <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
-          A cross-platform (status pending), interactive lifestyle notebook to help you stay accountable.
+          An interactive lifestyle notebook to help you stay accountable.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

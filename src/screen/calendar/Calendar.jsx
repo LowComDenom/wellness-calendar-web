@@ -16,16 +16,6 @@ const TODAY_ISO = (() => {
 
 const VANISH_MARGIN = 10
 
-function getLatestNoteDate(notes) {
-  let latest = null
-  for (const note of notes ?? []) {
-    if (typeof note?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(note.date)) {
-      if (!latest || note.date > latest) latest = note.date
-    }
-  }
-  return latest
-}
-
 /**
  * @returns The entire calendar view
  */
@@ -33,7 +23,9 @@ export default function Calendar() {
   const { token } = useAccount()
   const { notes, fetchAllNotes, fetchDateNotes, setDateNotes, setNote } = useUserData()
 
-  const currentYear = new Date().getFullYear()
+  const now = new Date()
+  const currentYear = now.getFullYear()
+  const currentMonthIndex = now.getMonth()
 
   // controls the selected year
   const [year, setYear] = useState(currentYear)
@@ -46,14 +38,8 @@ export default function Calendar() {
 
   const scrollContainerRef = useRef(null)
   const monthSlotRefs = useRef([])
-  const yearRef = useRef(year)
-  const hasAutoScrolledRef = useRef(false)
-  const pendingScrollRef = useRef(null)
+  const pendingScrollMonthRef = useRef(null)
   const closeSidebarTimerRef = useRef(null)
-
-  useEffect(() => {
-    yearRef.current = year
-  }, [year])
 
   const scrollToMonth = useCallback((monthIndex) => {
     const align = () => {
@@ -80,40 +66,21 @@ export default function Calendar() {
 
   useEffect(() => {
     if (!token) return
-    let cancelled = false
-    hasAutoScrolledRef.current = false
-
-    fetchAllNotes(token).then((fetchedNotes) => {
-      if (cancelled || hasAutoScrolledRef.current) return
-      hasAutoScrolledRef.current = true
-
-      const latestDate = getLatestNoteDate(fetchedNotes)
-      if (!latestDate) return
-
-      const targetYear = Number(latestDate.slice(0, 4))
-      const targetMonthIndex = Number(latestDate.slice(5, 7)) - 1
-      if (targetMonthIndex < 0 || targetMonthIndex > 11) return
-
-      if (targetYear !== yearRef.current) {
-        pendingScrollRef.current = { year: targetYear, monthIndex: targetMonthIndex }
-        setYear(targetYear)
-      } else {
-        scrollToMonth(targetMonthIndex)
-      }
-    })
-
-    return () => {
-      cancelled = true
-    }
-  }, [token, fetchAllNotes, scrollToMonth])
+    fetchAllNotes(token)
+  }, [token, fetchAllNotes])
 
   useEffect(() => {
-    const pending = pendingScrollRef.current
-    if (!pending || pending.year !== year) return
+    if (!token) return
+    scrollToMonth(currentMonthIndex)
+  }, [token, currentMonthIndex, scrollToMonth])
 
-    pendingScrollRef.current = null
-    scrollToMonth(pending.monthIndex)
-  }, [year, scrollToMonth])
+  useEffect(() => {
+    const monthIndex = pendingScrollMonthRef.current
+    if (monthIndex === null || year !== currentYear) return
+
+    pendingScrollMonthRef.current = null
+    scrollToMonth(monthIndex)
+  }, [year, currentYear, scrollToMonth])
 
   // gets the amount of notes on each date
   const noteCounts = useMemo(
@@ -331,7 +298,10 @@ export default function Calendar() {
           {year !== currentYear && (
             <button
               type="button"
-              onClick={() => setYear(currentYear)}
+              onClick={() => {
+                pendingScrollMonthRef.current = currentMonthIndex
+                setYear(currentYear)
+              }}
               className="glass-btn rounded-full px-3 py-1.5 text-xs font-semibold text-indigo-700"
             >
               Today

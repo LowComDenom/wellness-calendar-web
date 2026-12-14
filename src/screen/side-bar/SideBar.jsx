@@ -52,7 +52,7 @@ export default function SideBar({
         </button>
       </div>
 
-      <div className="glass-scroll min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="glass-scroll -mx-1.5 min-h-0 flex-1 overflow-y-auto px-1.5 py-1">
         {dateNotes && dateNotes.length > 0 && (
           <div className="mb-4">
             <NoteList notes={dateNotes} onSelectNote={handleSelectNote} />

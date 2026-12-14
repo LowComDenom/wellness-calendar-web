@@ -4,6 +4,11 @@ import { Link, useNavigate } from 'react-router'
 
 import useAccount from '../../context/useAccount'
 
+/**
+ * Sign-in screen that authenticates existing users and navigates to `/calendar` on success.
+ *
+ * @returns {import('react').JSX.Element} Login form card.
+ */
 export default function Login() {
   const { login } = useAccount()
 

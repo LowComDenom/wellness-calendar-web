@@ -23,6 +23,13 @@ const MEAL_TYPES = ['Breakfast', 'Brunch', 'Lunch', 'Dinner', 'Snack', 'Dessert'
 const TIME_FIELDS = new Set(['Planned meal time', 'Actual meal time'])
 const YES_NO_FIELDS = new Set(['Walked after meal?'])
 
+/**
+ * Normalizes 24-hour (`HH:MM`, `HH:MM:SS`) or 12-hour (`h:MM AM/PM`) time strings
+ * to the 24-hour `HH:MM` format required by `<input type="time">`.
+ *
+ * @param {unknown} value - Raw time string.
+ * @returns {string} Normalized `HH:MM` string, or `''` if unparseable.
+ */
 function normalizeTimeValue(value) {
   if (typeof value !== 'string') return ''
   const trimmed = value.trim()
@@ -42,6 +49,12 @@ function normalizeTimeValue(value) {
   return `${String(hours).padStart(2, '0')}:${minutes}`
 }
 
+/**
+ * Normalizes boolean-like string responses (e.g. `'Yes, 15 minutes'`, `'y'`, `'no'`) to `'Yes'`, `'No'`, or `''`.
+ *
+ * @param {unknown} value - Raw field value.
+ * @returns {'Yes' | 'No' | ''} Normalized yes/no value.
+ */
 function normalizeYesNo(value) {
   if (typeof value !== 'string') return ''
   const lower = value.trim().toLowerCase()
@@ -50,12 +63,27 @@ function normalizeYesNo(value) {
   return ''
 }
 
+/**
+ * Normalizes a single template field value according to its field title.
+ *
+ * @param {string} title - Field title.
+ * @param {unknown} value - Raw field value.
+ * @returns {string} Normalized value suitable for form inputs.
+ */
 function normalizeFieldValue(title, value) {
   if (TIME_FIELDS.has(title)) return normalizeTimeValue(value)
   if (YES_NO_FIELDS.has(title)) return normalizeYesNo(value)
   return value ?? ''
 }
 
+/**
+ * Builds the canonical field list for `type`, preserving compatible values from `existingFields`
+ * and discarding any fields not belonging to `type`.
+ *
+ * @param {string} type - Uppercase note category.
+ * @param {Array<{ title?: string, value?: unknown }>} [existingFields=[]] - Existing field entries.
+ * @returns {Array<{ title: string, value: string }>} Reconciled template fields for `type`.
+ */
 function reconcileFieldsForType(type, existingFields = []) {
   const allowedTitles = FIELDS_BY_TYPE[type]
   if (!allowedTitles) return []
@@ -72,6 +100,12 @@ function reconcileFieldsForType(type, existingFields = []) {
   }))
 }
 
+/**
+ * Checks whether a persisted note contains any fields that do not belong to its current type.
+ *
+ * @param {object | null | undefined} note - Existing note object.
+ * @returns {boolean} `true` if at least one field title is incompatible with `note.type`.
+ */
 function hasIncompatibleFields(note) {
   if (!note?.fields) return false
   const type = (note.type ?? '').toUpperCase()
@@ -79,6 +113,13 @@ function hasIncompatibleFields(note) {
   return note.fields.some((field) => !allowed.has(field?.title))
 }
 
+/**
+ * Creates normalized initial form state from an existing note or a fallback date.
+ *
+ * @param {object | null | undefined} note - Existing note being edited, if any.
+ * @param {string} currentDate - Fallback ISO date (`YYYY-MM-DD`).
+ * @returns {{ date: string, title: string, type: string, description: string, fields: Array<{ title: string, value: string }> }} Normalized form state.
+ */
 function makeForm(note, currentDate) {
   const type = (note?.type ?? '').toUpperCase()
   const fields = reconcileFieldsForType(type, note?.fields ?? [])
@@ -92,6 +133,13 @@ function makeForm(note, currentDate) {
   }
 }
 
+/**
+ * Performs a deep equality comparison between two normalized note form states.
+ *
+ * @param {object} a - First form state.
+ * @param {object} b - Second form state.
+ * @returns {boolean} `true` if all scalar fields and template field entries match.
+ */
 function areFormsEqual(a, b) {
   if (
     a.date !== b.date ||
@@ -110,6 +158,19 @@ function areFormsEqual(a, b) {
   )
 }
 
+/**
+ * Liquid-glass styled `<select>` wrapper with a custom chevron and optional uppercase normalization.
+ *
+ * @param {object} props - Component props.
+ * @param {string} props.name - Form field name.
+ * @param {string} props.value - Currently selected option value.
+ * @param {string[]} props.options - Standard selectable option values.
+ * @param {string} props.placeholder - Disabled placeholder option text.
+ * @param {(value: string) => void} props.onChange - Selection change handler.
+ * @param {boolean} [props.required=false] - Whether selection is required.
+ * @param {boolean} [props.uppercase=false] - Whether values are normalized and styled uppercase.
+ * @returns {import('react').JSX.Element} Styled select element.
+ */
 function GlassSelect({
   name,
   value,
@@ -164,9 +225,15 @@ function GlassSelect({
 }
 
 /**
- * @param {*} note - note object
- * @param {*} currentDate - the current date
- * @returns a form component that allows creating, editing, and deleting notes
+ * Structured form for creating, editing, and deleting wellness notes.
+ *
+ * @param {object} props - Component props.
+ * @param {object | null} props.note - Existing note to edit, or `null` when creating a new note.
+ * @param {string} props.currentDate - Currently selected ISO date (`YYYY-MM-DD`).
+ * @param {boolean} props.noteStatus - When `true` and `!note`, displays the initial note-type drop-down.
+ * @param {(selectingType: boolean) => void} props.setNoteStatus - Setter for `noteStatus`.
+ * @param {(creating: boolean) => void} [props.setCreating] - Optional setter to exit creation mode after creating a note.
+ * @returns {import('react').JSX.Element} Note type picker or note editor form.
  */
 export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus, setCreating }) {
   const { token } = useAccount()

@@ -2,6 +2,12 @@ import { Outlet, useLocation } from "react-router"
 
 import { TopBar, Footer } from "./Navigation"
 
+/**
+ * Shared full-viewport page shell with persistent top navigation, scrollable main content,
+ * and a footer hidden on the `/calendar` route.
+ *
+ * @returns {import('react').JSX.Element} Page layout wrapper.
+ */
 export default function Layout() {
   const { pathname } = useLocation()
   const hideFooter = pathname.replace(/\/+$/, "") === "/calendar"

@@ -17,7 +17,10 @@ const TODAY_ISO = (() => {
 const VANISH_MARGIN = 10
 
 /**
- * @returns The entire calendar view
+ * Main authenticated calendar screen displaying 12 scrollable months for the selected year,
+ * editable year navigation, vanishing-point edge perspective animation, and the daily notes sidebar.
+ *
+ * @returns {import('react').JSX.Element | null} Calendar view, or `null` when unauthenticated.
  */
 export default function Calendar() {
   const { token } = useAccount()
@@ -27,13 +30,10 @@ export default function Calendar() {
   const currentYear = now.getFullYear()
   const currentMonthIndex = now.getMonth()
 
-  // controls the selected year
   const [year, setYear] = useState(currentYear)
   const [yearInput, setYearInput] = useState(String(currentYear))
-  // controls note creation
   const [isCreating, setCreating] = useState(false)
   const [noteStatus, setNoteStatus] = useState(false)
-  // controls visibility of SideBar
   const [selectedDate, selectDate] = useState(null)
   const [isClosingSidebar, setClosingSidebar] = useState(false)
 
@@ -109,7 +109,6 @@ export default function Calendar() {
     scrollToMonth(monthIndex)
   }, [year, currentYear, scrollToMonth])
 
-  // gets the amount of notes on each date
   const noteCounts = useMemo(
     () =>
       notes.reduce((counts, note) => {
@@ -119,7 +118,6 @@ export default function Calendar() {
     [notes]
   )
 
-  // Generated date information for each month in the selected year
   const months = useMemo(() => {
     return Array.from({ length: 12 }, (_, monthIndex) => {
       const firstDay = new Date(year, monthIndex, 1)

@@ -5,7 +5,20 @@ import DayPreview from './DayPreview'
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 /**
- * @returns calendar month component
+ * Memoized monthly calendar grid card with leading/trailing empty cells aligned to weekdays.
+ *
+ * @param {object} props - Component props.
+ * @param {number} props.year - 4-digit calendar year.
+ * @param {string} props.name - Localized month and year heading.
+ * @param {number} props.monthIndex - Zero-based month index (`0`–`11`).
+ * @param {number} props.startWeekday - Zero-based weekday index (`0` = Sunday) for the 1st of the month.
+ * @param {number} props.dayCount - Total number of days in the month.
+ * @param {string} props.todayIso - Today's date in `YYYY-MM-DD` format.
+ * @param {Record<string, number>} props.noteCounts - Map of `YYYY-MM-DD` date strings to note counts.
+ * @param {string | null} props.selectedDate - Currently selected date in `YYYY-MM-DD` format.
+ * @param {(date: string) => void} props.onOpenDay - Callback invoked when a day with notes is clicked.
+ * @param {(date: string, hasNotes: boolean) => void} props.onAddNote - Callback invoked when the `+` button is clicked.
+ * @returns {import('react').JSX.Element} Month card section.
  */
 const Month = memo(function Month({
   year,

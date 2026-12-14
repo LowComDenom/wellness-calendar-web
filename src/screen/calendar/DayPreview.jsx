@@ -1,7 +1,17 @@
 import { memo } from 'react'
 
 /**
- * @returns Component to fill in the non-empty cells on each month
+ * Memoized calendar day tile showing the day number, note count badge, and quick-add button.
+ *
+ * @param {object} props - Component props.
+ * @param {number} props.day - Day of the month (`1`–`31`).
+ * @param {string} props.date - ISO date string (`YYYY-MM-DD`).
+ * @param {number} props.count - Number of notes recorded on this date.
+ * @param {boolean} props.isToday - Whether this tile represents today's date.
+ * @param {boolean} props.isSelected - Whether this date is currently open in the sidebar.
+ * @param {(date: string) => void} props.onOpenDay - Opens the sidebar to view notes for `date`.
+ * @param {(date: string, hasNotes: boolean) => void} props.onAddNote - Opens the sidebar in new-note mode for `date`.
+ * @returns {import('react').JSX.Element} Day cell element.
  */
 const DayPreview = memo(function DayPreview({
   day,

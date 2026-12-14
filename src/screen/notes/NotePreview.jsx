@@ -13,6 +13,13 @@ const PREVIEW_FIELDS_BY_TYPE = {
   FITNESS: ['Activity', 'Duration'],
 }
 
+/**
+ * Formats a 24-hour `HH:MM` (or `HH:MM:SS`) time string into 12-hour `h:MM AM/PM` display format.
+ * Non-matching strings are returned trimmed as-is.
+ *
+ * @param {unknown} value - Raw time field value.
+ * @returns {string} Formatted 12-hour time string, or empty string for non-string input.
+ */
 function formatTimeDisplay(value) {
   if (typeof value !== 'string') return ''
   const trimmed = value.trim()
@@ -27,7 +34,17 @@ function formatTimeDisplay(value) {
 }
 
 /**
- * @returns Reduced detail note component for use in list-like components
+ * Compact selectable note card displaying title, uppercase category badge, description,
+ * and category-specific summary chips.
+ *
+ * @param {object} props - Component props.
+ * @param {number} props.id - Note ID.
+ * @param {string} [props.title] - Note title.
+ * @param {string} props.type - Note category (`NUTRITION`, `FITNESS`, or `HYDRATION`).
+ * @param {string} [props.description] - Optional note description.
+ * @param {Array<{ title: string, value: string }>} [props.fields] - Structured category fields.
+ * @param {() => void} [props.onSelect] - Optional callback invoked before loading the full note.
+ * @returns {import('react').JSX.Element} Clickable note preview button.
  */
 export default function NotePreview({ id, title, type, description, fields, onSelect }) {
   const { fetchNote, selectedNote } = useUserData()

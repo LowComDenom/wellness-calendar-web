@@ -4,6 +4,11 @@ import { Link, useNavigate } from 'react-router'
 
 import useAccount from '../../context/useAccount'
 
+/**
+ * Registration screen that creates a new user account and navigates to `/calendar` on success.
+ *
+ * @returns {import('react').JSX.Element} Registration form card.
+ */
 export default function Register() {
   const { register } = useAccount()
 

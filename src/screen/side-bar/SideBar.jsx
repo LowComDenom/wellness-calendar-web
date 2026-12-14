@@ -4,7 +4,18 @@ import NoteForm from '../notes/NoteForm'
 import NoteList from './NoteList'
 
 /**
- * @returns Side bar component that allows creating, editing, and deleting notes
+ * Animated date sidebar displaying existing notes for the selected date and the note editor form.
+ *
+ * @param {object} props - Component props.
+ * @param {string} props.date - Selected date in `YYYY-MM-DD` format.
+ * @param {boolean} props.isClosing - Whether the exit animation is currently playing.
+ * @param {() => void} props.onClose - Starts closing the sidebar.
+ * @param {() => void} props.onCloseComplete - Finalizes unmounting after the exit animation finishes.
+ * @param {boolean} props.isCreating - Whether the sidebar is in new-note creation mode.
+ * @param {(creating: boolean) => void} props.setCreating - Setter for creation mode.
+ * @param {(selectingType: boolean) => void} props.setNoteStatus - Setter for the new-note type selector step.
+ * @param {boolean} props.noteStatus - Whether the new-note type selector should be shown.
+ * @returns {import('react').JSX.Element} Sidebar panel element.
  */
 export default function SideBar({
   date,

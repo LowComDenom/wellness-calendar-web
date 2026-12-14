@@ -1,4 +1,3 @@
-// handle authentication
 import {
   useState,
   useCallback, useMemo
@@ -8,6 +7,13 @@ import AccountContext from './AccountContext'
 
 import API from '../utils/api'
 
+/**
+ * Provides JWT authentication state (`token`) persisted in `localStorage` along with
+ * `login`, `register`, and `logout` actions.
+ *
+ * @param {{ children: import('react').ReactNode }} props - Component props.
+ * @returns {import('react').JSX.Element} Context provider wrapping descendant components.
+ */
 export function AccountProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('token'))
 

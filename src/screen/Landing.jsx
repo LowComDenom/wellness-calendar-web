@@ -20,6 +20,11 @@ const HIGHLIGHTS = [
   },
 ]
 
+/**
+ * Public landing page introducing Wellness Calendar and linking to auth or the calendar view.
+ *
+ * @returns {import('react').JSX.Element} Landing hero and category highlight cards.
+ */
 export default function Landing() {
   const { token } = useAccount()
 

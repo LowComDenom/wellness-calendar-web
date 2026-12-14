@@ -1,7 +1,10 @@
 import NotePreview from '../notes/NotePreview'
 
 /**
- * @returns List out the notes for a given date
+ * Renders a vertical list of selectable `NotePreview` cards for a given date.
+ *
+ * @param {{ notes: Array<object>, onSelectNote?: () => void }} props - Component props.
+ * @returns {import('react').JSX.Element} List container of note preview cards.
  */
 export default function NoteList({ notes, onSelectNote }) {
   return (

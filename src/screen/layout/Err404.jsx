@@ -1,5 +1,10 @@
 import { Link } from "react-router"
 
+/**
+ * Fallback 404 screen rendered for unmatched client-side routes.
+ *
+ * @returns {import('react').JSX.Element} Not-found card with a link back to Home.
+ */
 export default function Err404() {
   return (
     <div className="mx-auto flex min-h-full max-w-lg items-center justify-center py-12">

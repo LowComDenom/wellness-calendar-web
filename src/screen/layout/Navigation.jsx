@@ -2,6 +2,11 @@ import { Link, NavLink } from 'react-router'
 
 import useAccount from '../../context/useAccount'
 
+/**
+ * Auth-aware top navigation bar displaying links for Home, Calendar, Sign In, Register, and Log out.
+ *
+ * @returns {import('react').JSX.Element} Header navigation element.
+ */
 export function TopBar() {
   const { token, logout } = useAccount()
 
@@ -46,6 +51,12 @@ export function TopBar() {
   )
 }
 
+/**
+ * Styled navigation pill link that highlights when its route is active.
+ *
+ * @param {{ to: string, end?: boolean, children: import('react').ReactNode }} props - Component props.
+ * @returns {import('react').JSX.Element} NavLink button.
+ */
 function NavButton({ to, end = false, children }) {
   return (
     <NavLink
@@ -60,6 +71,11 @@ function NavButton({ to, end = false, children }) {
   )
 }
 
+/**
+ * Footer bar displaying the GitHub repository link and application version.
+ *
+ * @returns {import('react').JSX.Element} Footer element.
+ */
 export function Footer() {
   return (
     <footer className="relative z-30 shrink-0 px-4 pb-3 pt-1 sm:px-6">
@@ -71,6 +87,12 @@ export function Footer() {
   )
 }
 
+/**
+ * External anchor link styled for the footer bar.
+ *
+ * @param {{ href: string, children: import('react').ReactNode }} props - Component props.
+ * @returns {import('react').JSX.Element} External link element.
+ */
 function FootLink({ href, children }) {
   return (
     <a

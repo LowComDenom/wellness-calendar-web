@@ -13,9 +13,10 @@ export default function Calendar() {
   const { token } = useAccount()
   const { notes, fetchAllNotes } = useUserData()
 
+  // controls the selected year
+  const [year, setYear] = useState(() => new Date().getFullYear())
   // controls note creation
   const [noteStatus, setNoteStatus] = useState(false)
-
   // controls visibility of SideBar
   const [selectedDate, selectDate] = useState(null)
 
@@ -32,12 +33,8 @@ export default function Calendar() {
 
   // Generated date information that allows components to fill out 24 calendar months.
   const months = useMemo(() => {
-      const currentYear = new Date().getFullYear()
-
-      return Array.from({ length: 24 }, (_, i) => {
-        const firstDay = new Date(currentYear, i, 1)
-        const year = firstDay.getFullYear()
-        const monthIndex = firstDay.getMonth()
+      return Array.from({ length: 12 }, (_, monthIndex) => {
+        const firstDay = new Date(year, monthIndex, 1)
 
         return {
           year,
@@ -50,13 +47,22 @@ export default function Calendar() {
           startWeekday: firstDay.getDay(),
         }
       })
-  }, [])
+  }, [year])
 
-  if (!token) return <p className='text-7xl text-center'>Sign in to use this page.</p>
+  if (!token) return null
 
   return (
     <div className='flex flex-row self-center justify-center'>
       <div className='flex flex-col items-center min-h-0 gap-4'>
+        <div className='flex items-center gap-4 mt-2'>
+          <button type="button" onClick={() => setYear((y) => y - 1)} className='bg-white border-2 rounded-md px-2 py-1'>
+            Prev Year
+          </button>
+          <span className='text-2xl font-semibold'>{year}</span>
+          <button type="button" onClick={() => setYear((y) => y + 1)} className='bg-white border-2 rounded-md px-2 py-1'>
+            Next Year
+          </button>
+        </div>
         {months.map(month => (
           <Month
             key={`${month.year}-${month.monthIndex}`} {...month}

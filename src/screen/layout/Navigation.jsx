@@ -15,6 +15,7 @@ export function TopBar() {
     ) : (
       <>
         <NavButton to="/login">Sign In</NavButton>
+        <NavButton to="/register">Register</NavButton>
       </>
     )}
   </nav>
@@ -31,16 +32,16 @@ function NavButton({ to, children }) {
 export function Footer() {
   return <footer className='bg-violet-400 flex flex-col shrink-0 p-1'>
     <div className='flex justify-evenly'>
-      <FootLink to='https://github.com/LowComDenom/wellness-calendar'>Github</FootLink>
+      <FootLink href='https://github.com/LowComDenom/wellness-calendar'>Github</FootLink>
     </div>
-    <p className='text-white self-center'>Version 0.0</p>
+    <p className='text-white self-center'>Version 1.0</p>
   </footer>
 }
 
-function FootLink({ to, children }) {
+function FootLink({ href, children }) {
   return (
-    <Link to={to} target='_blank' rel='noreferrer' className='text-white'>
+    <a href={href} target='_blank' rel='noreferrer' className='text-white'>
       {children}
-    </Link>
+    </a>
   )
 }

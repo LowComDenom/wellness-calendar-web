@@ -1,46 +1,84 @@
-import { NavLink } from 'react-router'
+import { Link, NavLink } from 'react-router'
 
 import useAccount from '../../context/useAccount'
 
 export function TopBar() {
   const { token, logout } = useAccount()
 
-  return <nav className="bg-violet-200 flex justify-evenly mt-1 ml-1 mr-1 p-1 border-3 border-violet-400 rounded-lg">
-    <NavButton to="/">Home</NavButton>
-    {token ? (
-      <>
-        <NavButton to="/calendar">Calendar</NavButton>
-        <button onClick={() => logout()} className='bg-gray-100 border-3 border-gray-300 rounded-md p-1'>Log out</button>
-      </>
-    ) : (
-      <>
-        <NavButton to="/login">Sign In</NavButton>
-        <NavButton to="/register">Register</NavButton>
-      </>
-    )}
-  </nav>
+  return (
+    <header className="relative z-30 shrink-0 px-4 pb-1 pt-3 sm:px-6">
+      <nav className="glass-elevated mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full px-4 py-2 sm:px-6">
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-900 sm:text-base"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/85 via-violet-500/80 to-teal-400/85 text-white shadow-sm ring-1 ring-white/70">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="17" rx="4" />
+              <path d="M8 2v4M16 2v4M3 10h18" />
+            </svg>
+          </span>
+          <span className="hidden sm:inline">Wellness Calendar</span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <NavButton to="/" end>Home</NavButton>
+          {token ? (
+            <>
+              <NavButton to="/calendar">Calendar</NavButton>
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="glass-btn rounded-full px-3.5 py-1.5 text-sm font-medium"
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavButton to="/login">Sign In</NavButton>
+              <NavButton to="/register">Register</NavButton>
+            </>
+          )}
+        </div>
+      </nav>
+    </header>
+  )
 }
 
-function NavButton({ to, children }) {
+function NavButton({ to, end = false, children }) {
   return (
-    <NavLink to={to} className="bg-gray-100 border-3 border-gray-300 rounded-md p-1">
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        `glass-btn rounded-full px-3.5 py-1.5 text-sm font-medium ${isActive ? 'glass-btn-active' : ''}`
+      }
+    >
       {children}
     </NavLink>
   )
 }
 
 export function Footer() {
-  return <footer className='bg-violet-400 flex flex-col shrink-0 p-1'>
-    <div className='flex justify-evenly'>
-      <FootLink href='https://github.com/LowComDenom/wellness-calendar'>Github</FootLink>
-    </div>
-    <p className='text-white self-center'>Version 1.0</p>
-  </footer>
+  return (
+    <footer className="relative z-30 shrink-0 px-4 pb-3 pt-1 sm:px-6">
+      <div className="glass-surface mx-auto flex max-w-5xl items-center justify-between rounded-full px-5 py-2 text-xs text-slate-600 sm:text-sm">
+        <FootLink href="https://github.com/LowComDenom/wellness-calendar">GitHub</FootLink>
+        <p className="font-medium text-slate-600">Version 1.0</p>
+      </div>
+    </footer>
+  )
 }
 
 function FootLink({ href, children }) {
   return (
-    <a href={href} target='_blank' rel='noreferrer' className='text-white'>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="font-medium text-slate-700 transition-colors hover:text-indigo-700"
+    >
       {children}
     </a>
   )

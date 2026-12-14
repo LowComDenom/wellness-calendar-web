@@ -4,51 +4,145 @@ import useAccount from '../../context/useAccount'
 import useUserData from '../../context/useUserData'
 
 const FIELDS_BY_TYPE = {
-  nutrition: [
-  'Meal type',
-  'Planned meal time',
-  'Actual meal time',
-  'Pre-meal assessment',
-  'Meal details',
-  'Post-meal reflection',
-  'Grain, starch, sugar present?',
-  'Snacking?',
-    'Walked after meal?'
+  NUTRITION: [
+    'Meal type',
+    'Planned meal time',
+    'Actual meal time',
+    'Pre-meal assessment',
+    'Meal details',
+    'Post-meal reflection',
+    'Grain, starch, sugar present?',
+    'Walked after meal?',
   ],
-  fitness: [
-    'Activity',
-    'Duration',
-    'How did it feel?'
-  ],
-  hydration: [
-    'Fluid type',
-    'Volume'
-  ]
+  FITNESS: ['Activity', 'Duration', 'How did it feel?'],
+  HYDRATION: ['Fluid type', 'Volume'],
 }
 
-function makeForm(note, currentDate) {
-  const type = note?.type ?? ''
-  const defaultFields = (FIELDS_BY_TYPE[type] ?? []).map((title) => ({
+const NOTE_TYPES = ['NUTRITION', 'FITNESS', 'HYDRATION']
+const MEAL_TYPES = ['Breakfast', 'Brunch', 'Lunch', 'Dinner', 'Snack', 'Dessert']
+const TIME_FIELDS = new Set(['Planned meal time', 'Actual meal time'])
+const YES_NO_FIELDS = new Set(['Walked after meal?'])
+const REMOVED_NUTRITION_FIELDS = new Set(['Snacking?'])
+
+function normalizeTimeValue(value) {
+  if (typeof value !== 'string') return ''
+  const trimmed = value.trim()
+  if (/^\d{2}:\d{2}(:\d{2})?$/.test(trimmed)) return trimmed.slice(0, 5)
+
+  const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i)
+  if (!match) return ''
+
+  let hours = Number(match[1])
+  const minutes = match[2]
+  const period = match[3].toUpperCase()
+  if (hours < 1 || hours > 12) return ''
+
+  if (period === 'PM' && hours !== 12) hours += 12
+  if (period === 'AM' && hours === 12) hours = 0
+
+  return `${String(hours).padStart(2, '0')}:${minutes}`
+}
+
+function normalizeYesNo(value) {
+  if (typeof value !== 'string') return ''
+  const lower = value.trim().toLowerCase()
+  if (lower.startsWith('y')) return 'Yes'
+  if (lower.startsWith('n')) return 'No'
+  return ''
+}
+
+function normalizeFieldValue(title, value) {
+  if (TIME_FIELDS.has(title)) return normalizeTimeValue(value)
+  if (YES_NO_FIELDS.has(title)) return normalizeYesNo(value)
+  return value ?? ''
+}
+
+function makeDefaultFields(type) {
+  return (FIELDS_BY_TYPE[type] ?? []).map((title) => ({
     title,
     value: '',
   }))
+}
+
+function makeForm(note, currentDate) {
+  const type = (note?.type ?? '').toUpperCase()
+  const fields = note?.fields
+    ? note.fields
+        .filter((field) => !(type === 'NUTRITION' && REMOVED_NUTRITION_FIELDS.has(field.title)))
+        .map((field) => ({
+          title: field.title,
+          value: normalizeFieldValue(field.title, field.value),
+        }))
+    : makeDefaultFields(type)
 
   return {
     date: note?.date ?? currentDate ?? '',
     title: note?.title ?? '',
     type,
     description: note?.description ?? '',
-    fields: note?.fields ?? defaultFields,
+    fields,
   }
 }
 
+function GlassSelect({
+  name,
+  value,
+  options,
+  placeholder,
+  onChange,
+  required = false,
+  uppercase = false,
+}) {
+  const normalizedValue = uppercase ? (value ?? '').toUpperCase() : (value ?? '')
+  const allOptions =
+    normalizedValue && !options.includes(normalizedValue)
+      ? [normalizedValue, ...options]
+      : options
+
+  return (
+    <div className="relative">
+      <select
+        name={name}
+        required={required}
+        value={normalizedValue}
+        onChange={(event) =>
+          onChange(uppercase ? event.target.value.toUpperCase() : event.target.value)
+        }
+        className={`glass-input appearance-none rounded-xl py-2.5 pl-3.5 pr-9 text-sm cursor-pointer ${
+          uppercase ? 'font-semibold uppercase tracking-wide' : 'font-medium'
+        }`}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {allOptions.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+      >
+        <path d="M6 8l4 4 4-4" />
+      </svg>
+    </div>
+  )
+}
+
 /**
- *
  * @param {*} note - note object
  * @param {*} currentDate - the current date
  * @returns a form component that allows creating, editing, and deleting notes
  */
-export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus }) {
+export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus, setCreating }) {
   const { token } = useAccount()
   const { newNote, patchNote, deleteNote } = useUserData()
 
@@ -57,6 +151,21 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus 
 
   const updateField = (name, value) => {
     setForm((previous) => ({ ...previous, [name]: value }))
+  }
+
+  const updateType = (nextType) => {
+    const normalizedType = nextType.toUpperCase()
+    setForm((previous) => {
+      const hasTypedFieldValues = previous.fields.some((field) => field.value?.trim())
+      return {
+        ...previous,
+        type: normalizedType,
+        fields:
+          !note && !hasTypedFieldValues
+            ? makeDefaultFields(normalizedType)
+            : previous.fields,
+      }
+    })
   }
 
   const updateNoteField = (index, value) => {
@@ -74,6 +183,7 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus 
 
     const payload = {
       ...form,
+      type: form.type.trim().toUpperCase(),
       fields: form.fields.map(({ title, value }) => ({ title, value })),
     }
 
@@ -82,97 +192,180 @@ export default function NoteForm({ note, currentDate, noteStatus, setNoteStatus 
         await patchNote(token, { ...payload, id: note.id })
       } else {
         await newNote(token, payload)
+        setCreating?.(false)
       }
     } catch (e) {
       setError(e.message || 'Could not save the note.')
     }
   }
 
-  if (noteStatus) return (
-    <div className='flex flex-col gap-1'>
-      <legend>Select a type of note:</legend>
-      <button onClick={() => {
-        setForm(makeForm({ type: 'nutrition' }, currentDate));
-        setNoteStatus(false);
-      }
-      }>Nutrition</button>
-      <button onClick={() => {
-        setForm(makeForm({ type: 'fitness' } , currentDate));
-        setNoteStatus(false);
-      }
-      }>Fitness</button>
-      <button onClick={() => {
-        setForm(makeForm({ type: 'hydration' }, currentDate));
-        setNoteStatus(false);
-      }
-      }>Hydration</button>
-    </div>
-  )
+  if (noteStatus && !note) {
+    return (
+      <div className="glass-subtle flex flex-col gap-2.5 rounded-2xl p-4">
+        <label className="flex flex-col gap-1.5">
+          <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Select a note type
+          </span>
+          <GlassSelect
+            name="note-type-select"
+            value=""
+            options={NOTE_TYPES}
+            placeholder="Choose a type..."
+            uppercase
+            onChange={(selectedType) => {
+              if (!selectedType) return
+              setForm(makeForm({ type: selectedType }, currentDate))
+              setNoteStatus(false)
+            }}
+          />
+        </label>
+      </div>
+    )
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white flex flex-col gap-2 p-2">
-      <label>
-        Date
+    <form onSubmit={handleSubmit} className="glass-subtle flex flex-col gap-3 rounded-2xl p-4">
+      <label className="flex flex-col gap-1">
+        <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+          Date
+        </span>
         <input
           name="date"
           type="date"
           required
           value={form.date}
           onChange={(event) => updateField('date', event.target.value)}
-          className="bg-gray-100 text-black p-1"
+          className="glass-input rounded-xl px-3 py-2 text-sm"
         />
       </label>
 
-      <label>
-        Title
+      <label className="flex flex-col gap-1">
+        <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+          Title
+        </span>
         <input
           name="title"
           value={form.title}
           onChange={(event) => updateField('title', event.target.value)}
-          className="bg-gray-100 text-black p-1"
+          className="glass-input rounded-xl px-3 py-2 text-sm"
         />
       </label>
 
-      <label>
-        Type
-        <input
+      <label className="flex flex-col gap-1">
+        <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+          Type
+        </span>
+        <GlassSelect
           name="type"
           required
           value={form.type}
-          onChange={(event) => updateField('type', event.target.value)}
-          className="bg-gray-100 text-black p-1"
+          options={NOTE_TYPES}
+          placeholder="Choose a type..."
+          uppercase
+          onChange={updateType}
         />
       </label>
 
-      <label>
-        Description
+      <label className="flex flex-col gap-1">
+        <span className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+          Description
+        </span>
         <input
           name="description"
           value={form.description}
           onChange={(event) => updateField('description', event.target.value)}
-          className="bg-gray-100 text-black p-1"
+          className="glass-input rounded-xl px-3 py-2 text-sm"
         />
       </label>
 
-      {form.fields.map((field, index) => (
-        <label key={field.title}>
-          {field.title}
-          <input
-            value={field.value ?? ''}
-            onChange={(event) => updateNoteField(index, event.target.value)}
-            className="bg-gray-100 text-black p-1"
-          />
-        </label>
-      ))}
+      {form.fields.map((field, index) => {
+        if (field.title === 'Meal type') {
+          return (
+            <label key={field.title} className="flex flex-col gap-1">
+              <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+              <GlassSelect
+                name="meal-type"
+                value={field.value}
+                options={MEAL_TYPES}
+                placeholder="Choose a meal type..."
+                onChange={(value) => updateNoteField(index, value)}
+              />
+            </label>
+          )
+        }
 
-      {error && <p role="alert" className='text-red-400' >{error}</p>}
+        if (TIME_FIELDS.has(field.title)) {
+          return (
+            <label key={field.title} className="flex flex-col gap-1">
+              <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+              <input
+                type="time"
+                value={field.value ?? ''}
+                onChange={(event) => updateNoteField(index, event.target.value)}
+                className="glass-input rounded-xl px-3 py-2 text-sm"
+              />
+            </label>
+          )
+        }
 
-      <button type="submit" className="bg-green-400 p-1">
-        {note ? 'Save' : 'Create note'}
-      </button>
-      <button type='submit' disabled={!note} onClick={() => deleteNote(token, note)} className='bg-red-400 p-1'>
-        Delete
-      </button>
+        if (YES_NO_FIELDS.has(field.title)) {
+          const selected = normalizeYesNo(field.value)
+          return (
+            <div key={field.title} role="group" aria-label={field.title} className="flex flex-col gap-1.5">
+              <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+              <div className="grid grid-cols-2 gap-2">
+                {['Yes', 'No'].map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={selected === option}
+                    onClick={() => updateNoteField(index, option)}
+                    className={`glass-btn rounded-xl py-2 text-sm font-semibold ${
+                      selected === option ? 'glass-btn-active' : ''
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        }
+
+        return (
+          <label key={field.title} className="flex flex-col gap-1">
+            <span className="pl-1 text-xs font-semibold text-slate-600">{field.title}</span>
+            <input
+              value={field.value ?? ''}
+              onChange={(event) => updateNoteField(index, event.target.value)}
+              className="glass-input rounded-xl px-3 py-2 text-sm"
+            />
+          </label>
+        )
+      })}
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-300/60 bg-rose-500/12 px-3 py-2 text-xs font-medium text-rose-700"
+        >
+          {error}
+        </p>
+      )}
+
+      <div className="mt-1 flex gap-2">
+        <button type="submit" className="glass-btn-primary flex-1 rounded-full py-2 text-sm">
+          {note ? 'Save' : 'Create note'}
+        </button>
+        <button
+          type="button"
+          disabled={!note}
+          onClick={() => deleteNote(token, note)}
+          className="glass-btn-danger rounded-full px-4 py-2 text-sm"
+        >
+          Delete
+        </button>
+      </div>
     </form>
   )
 }

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import useAccount from '../../context/useAccount'
 
@@ -10,7 +10,9 @@ export default function Register() {
   const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
 
-  let nav = useNavigate()
+  const usernameId = useId()
+  const passwordId = useId()
+  const nav = useNavigate()
 
   const updateField = (name, value) => {
     setForm((previous) => ({ ...previous, [name]: value }))
@@ -22,40 +24,79 @@ export default function Register() {
 
     try {
       await register(form)
-      nav("/calendar")
+      nav('/calendar')
     } catch (e) {
-      setError(e.message || 'Registration failed' )
+      setError(e.message || 'Registration failed')
       console.error(e.message)
     }
   }
 
   return (
-    <div className="flex flex-col items-center m-1">
-      <form onSubmit={handleRegister} className="bg-gray-300 flex flex-col gap-2 p-2">
-        <label>
-          <input
-            type="text"
-            name="username"
-            placeholder="Username"
-            value={form.username}
-            className="bg-gray-100 text-black p-1"
-            onChange={(event) => updateField('username', event.target.value)}
-            required />
-        </label>
-        <label>
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={form.password}
-            className="bg-gray-100 text-black p-1"
-            onChange={(event) => updateField('password', event.target.value)}
-            required />
-        </label>
-        <button className="bg-gray-100 border border-gray-300 rounded-md">Register</button>
-      </form>
+    <div className="mx-auto flex min-h-full max-w-md items-center justify-center py-8">
+      <div className="glass-elevated w-full rounded-[2rem] p-7 sm:p-9">
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            Create account
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600">
+            Start tracking your daily wellness habits
+          </p>
+        </div>
 
-      {error && <p role='alert' className='text-red-400'>{error}</p>}
+        <form onSubmit={handleRegister} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={usernameId} className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Username
+            </label>
+            <input
+              id={usernameId}
+              type="text"
+              name="username"
+              placeholder="Username"
+              value={form.username}
+              className="glass-input rounded-2xl px-4 py-2.5 text-sm"
+              onChange={(event) => updateField('username', event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={passwordId} className="pl-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Password
+            </label>
+            <input
+              id={passwordId}
+              type="password"
+              name="password"
+              placeholder="Password"
+              value={form.password}
+              className="glass-input rounded-2xl px-4 py-2.5 text-sm"
+              onChange={(event) => updateField('password', event.target.value)}
+              required
+            />
+          </div>
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-2xl border border-rose-300/60 bg-rose-500/12 px-4 py-2.5 text-sm font-medium text-rose-700"
+            >
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="glass-btn-primary mt-2 rounded-full py-2.5 text-sm">
+            Register
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-slate-600">
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-indigo-700 transition-colors hover:text-indigo-900">
+            Sign in
+          </Link>
+        </p>
+      </div>
     </div>
   )
 }

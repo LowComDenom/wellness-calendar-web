@@ -272,7 +272,7 @@ export default function Calendar() {
     <div className="relative mx-auto flex h-full w-full max-w-[74rem] items-start justify-center">
       <div
         ref={scrollContainerRef}
-        className="glass-scroll flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col items-center gap-5 overflow-y-auto px-2 pb-28 pt-1"
+        className="glass-scroll flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col items-center gap-5 overflow-y-auto px-2 pb-4 pt-1"
       >
         <div className="glass-elevated sticky top-0 z-20 flex shrink-0 items-center gap-5 rounded-full px-3 py-2">
           <button
@@ -309,7 +309,7 @@ export default function Calendar() {
           )}
         </div>
 
-        <div className="flex w-full flex-col gap-5">
+        <div className="flex w-full flex-col gap-5 pb-[max(10rem,calc(50dvh-12rem))]">
           {months.map((month, index) => (
             <div
               key={`${month.year}-${month.monthIndex}`}

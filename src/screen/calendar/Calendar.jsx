@@ -29,6 +29,7 @@ export default function Calendar() {
 
   // controls the selected year
   const [year, setYear] = useState(currentYear)
+  const [yearInput, setYearInput] = useState(String(currentYear))
   // controls note creation
   const [isCreating, setCreating] = useState(false)
   const [noteStatus, setNoteStatus] = useState(false)
@@ -38,8 +39,34 @@ export default function Calendar() {
 
   const scrollContainerRef = useRef(null)
   const monthSlotRefs = useRef([])
+  const yearInputRef = useRef(null)
+  const ignoreYearBlurRef = useRef(false)
   const pendingScrollMonthRef = useRef(null)
   const closeSidebarTimerRef = useRef(null)
+
+  const commitYearInput = useCallback(
+    (rawValue) => {
+      const parsed = Number(rawValue)
+      if (/^\d{4}$/.test(rawValue) && Number.isInteger(parsed) && parsed >= 1000 && parsed <= 9999) {
+        setYear(parsed)
+        setYearInput(String(parsed))
+        return true
+      }
+      setYearInput(String(year))
+      return false
+    },
+    [year]
+  )
+
+  const handleYearSubmit = (event) => {
+    event.preventDefault()
+    commitYearInput(yearInput)
+    ignoreYearBlurRef.current = true
+    yearInputRef.current?.blur()
+  }
+
+  const isYearInputDirtyValid =
+    /^\d{4}$/.test(yearInput) && Number(yearInput) !== year && Number(yearInput) >= 1000
 
   const scrollToMonth = useCallback((monthIndex) => {
     const align = () => {
@@ -274,22 +301,66 @@ export default function Calendar() {
         ref={scrollContainerRef}
         className="glass-scroll flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col items-center gap-5 overflow-y-auto px-2 pb-4 pt-1"
       >
-        <div className="glass-elevated sticky top-0 z-20 flex shrink-0 items-center gap-5 rounded-full px-3 py-2">
+        <div className="glass-elevated sticky top-0 z-20 flex shrink-0 items-center gap-3 rounded-full px-3 py-2">
           <button
             type="button"
-            onClick={() => setYear((y) => y - 1)}
+            onClick={() => {
+              const nextYear = year - 1
+              setYear(nextYear)
+              setYearInput(String(nextYear))
+            }}
             className="glass-btn rounded-full px-4 py-1.5 text-sm font-medium"
           >
             ← Prev
           </button>
 
-          <span className="min-w-[5rem] text-center text-xl font-semibold tracking-tight text-slate-900">
-            {year}
-          </span>
+          <form onSubmit={handleYearSubmit} className="flex items-center gap-1.5">
+            <input
+              ref={yearInputRef}
+              type="text"
+              inputMode="numeric"
+              aria-label="Jump to year"
+              title="Type a 4-digit year and press Enter"
+              maxLength={4}
+              value={yearInput}
+              onFocus={(event) => event.target.select()}
+              onChange={(event) =>
+                setYearInput(event.target.value.replace(/\D/g, '').slice(0, 4))
+              }
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  ignoreYearBlurRef.current = true
+                  setYearInput(String(year))
+                  event.currentTarget.blur()
+                }
+              }}
+              onBlur={() => {
+                if (ignoreYearBlurRef.current) {
+                  ignoreYearBlurRef.current = false
+                  return
+                }
+                commitYearInput(yearInput)
+              }}
+              className="w-[5.25rem] rounded-full bg-transparent px-2 py-0.5 text-center text-xl font-semibold tracking-tight text-slate-900 transition-all hover:bg-white/45 focus:bg-white/75 focus:outline-none focus:ring-2 focus:ring-indigo-400/60"
+            />
+            {isYearInputDirtyValid && (
+              <button
+                type="submit"
+                onMouseDown={(event) => event.preventDefault()}
+                className="glass-btn-primary rounded-full px-3 py-1 text-xs"
+              >
+                Go
+              </button>
+            )}
+          </form>
 
           <button
             type="button"
-            onClick={() => setYear((y) => y + 1)}
+            onClick={() => {
+              const nextYear = year + 1
+              setYear(nextYear)
+              setYearInput(String(nextYear))
+            }}
             className="glass-btn rounded-full px-4 py-1.5 text-sm font-medium"
           >
             Next →
@@ -301,6 +372,7 @@ export default function Calendar() {
               onClick={() => {
                 pendingScrollMonthRef.current = currentMonthIndex
                 setYear(currentYear)
+                setYearInput(String(currentYear))
               }}
               className="glass-btn rounded-full px-3 py-1.5 text-xs font-semibold text-indigo-700"
             >

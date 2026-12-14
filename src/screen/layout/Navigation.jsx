@@ -82,7 +82,7 @@ export function Footer() {
     <footer className="relative z-30 shrink-0 px-4 pb-3 pt-1 sm:px-6">
       <div className="glass-surface mx-auto flex max-w-5xl items-center justify-between rounded-full px-5 py-2 text-xs text-slate-600 sm:text-sm">
         <FootLink href="https://github.com/LowComDenom/wellness-calendar">GitHub</FootLink>
-        <p className="font-medium text-slate-600">Version 1.0</p>
+        <p className="font-medium text-slate-600">Version 0.1</p>
       </div>
     </footer>
   )

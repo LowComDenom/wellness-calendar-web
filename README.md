@@ -7,7 +7,7 @@ All data persistence, user accounts, and API endpoints live in the separate **Ba
 | Component | Repository | Purpose |
 | --- | --- | --- |
 | **Web Client** *(this repo)* | [LowComDenom/wellness-calendar-web](https://github.com/LowComDenom/wellness-calendar-web) | React single-page web application |
-| **Backend API** | [LowComDenom/wellness-calendar](https://github.com/LowComDenom/wellness-calendar) | Express REST API, JWT auth, PostgreSQL schema, and project roadmap |
+| **Backend API** | [LowComDenom/wellness-calendar](https://github.com/LowComDenom/wellness-calendar) | Express REST API, JWT auth, PostgreSQL schema |
 
 ## How to Run
 
@@ -34,6 +34,31 @@ All data persistence, user accounts, and API endpoints live in the separate **Ba
 - `pnpm run preview` — Preview the production build locally
 - `pnpm run lint` — Run ESLint across the project
 
+## Major Release Checklist
+
+### The MVP
+
+- [x] Calendar UI
+- [x] User login
+- [x] Add, edit, and delete multiple notes per day
+- [x] Visually appealing UI
+
+### 1.0: More Core Features
+
+- [x] Timeline view
+- [ ] Goals
+- [ ] Stats and charts
+- [ ] Search
+- [ ] Pinned notes
+
+### 2.0: Customization and Convenience
+
+- [ ] Theming
+- [ ] User-generated note templates
+- [ ] User feedback derived from stats
+- [ ] OAuth
+- [ ] LLM integrations for smarter feedback
+
 ## Core Dependencies
 
 - React
@@ -51,5 +76,6 @@ All data persistence, user accounts, and API endpoints live in the separate **Ba
 | `src/screen/layout` | Shared page layout, navigation bar, footer, and 404 screen |
 | `src/screen/user` | Sign-in and account registration forms |
 | `src/screen/calendar` | Year navigation, monthly calendar grids, and day preview tiles |
+| `src/screen/Timeline` | Note navigation from top-to-bottom chronologically |
 | `src/screen/side-bar` | Date sidebar and daily note list |
 | `src/screen/notes` | Note preview cards and structured create/edit/delete note form |

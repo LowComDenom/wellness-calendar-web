@@ -1,4 +1,4 @@
-import NotePreview from '../notes/NotePreview'
+import NotePreview from './NotePreview'
 
 /**
  * Renders a vertical list of selectable `NotePreview` cards.

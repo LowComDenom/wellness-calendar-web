@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import useAccount from '../../context/useAccount'
 import useUserData from '../../context/useUserData'
 
-import NoteList from '../side-bar/NoteList'
+import NoteList from '../notes/NoteList'
 import SideBar from '../side-bar/SideBar'
 
 /**

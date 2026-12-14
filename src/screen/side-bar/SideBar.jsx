@@ -1,7 +1,7 @@
 import useUserData from '../../context/useUserData'
 
 import NoteForm from '../notes/NoteForm'
-import NoteList from './NoteList'
+import NoteList from '../notes/NoteList'
 
 /**
  * Animated sidebar panel displaying optional date notes, a new-note trigger, and the note editor form.

@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router'
 import useAccount from '../../context/useAccount'
 
 /**
- * Auth-aware top navigation bar displaying links for Home, Calendar, Sign In, Register, and Log out.
+ * Auth-aware top navigation bar displaying links for Home, Calendar, Timeline, Sign In, Register, and Log out.
  *
  * @returns {import('react').JSX.Element} Header navigation element.
  */
@@ -31,6 +31,7 @@ export function TopBar() {
           {token ? (
             <>
               <NavButton to="/calendar">Calendar</NavButton>
+              <NavButton to="/timeline">Timeline</NavButton>
               <button
                 type="button"
                 onClick={() => logout()}

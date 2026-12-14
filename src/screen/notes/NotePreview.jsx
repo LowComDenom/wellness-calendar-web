@@ -41,12 +41,13 @@ function formatTimeDisplay(value) {
  * @param {number} props.id - Note ID.
  * @param {string} [props.title] - Note title.
  * @param {string} props.type - Note category (`NUTRITION`, `FITNESS`, or `HYDRATION`).
+ * @param {string} [props.date] - Optional ISO date (`YYYY-MM-DD`) displayed when shown outside a single-date sidebar.
  * @param {string} [props.description] - Optional note description.
  * @param {Array<{ title: string, value: string }>} [props.fields] - Structured category fields.
  * @param {() => void} [props.onSelect] - Optional callback invoked before loading the full note.
  * @returns {import('react').JSX.Element} Clickable note preview button.
  */
-export default function NotePreview({ id, title, type, description, fields, onSelect }) {
+export default function NotePreview({ id, title, type, date, description, fields, onSelect }) {
   const { fetchNote, selectedNote } = useUserData()
   const { token } = useAccount()
 
@@ -81,6 +82,11 @@ export default function NotePreview({ id, title, type, description, fields, onSe
           : 'hover:-translate-y-0.5 hover:bg-white/65'
       }`}
     >
+      {date && (
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-700/90">
+          {date}
+        </p>
+      )}
       <div className="flex items-center justify-between gap-2">
         <h4 className="truncate text-sm font-semibold text-slate-900">
           {title || 'Untitled note'}

@@ -5,7 +5,7 @@ import useAccount from '../../context/useAccount'
 import useUserData from '../../context/useUserData'
 
 import NoteList from '../side-bar/NoteList'
-import NoteForm from '../notes/NoteForm'
+import SideBar from '../side-bar/SideBar'
 
 /**
  * Sorts notes chronologically from newest to oldest, breaking same-day ties by newest ID first.
@@ -23,7 +23,7 @@ function sortNotesNewestFirst(notes) {
 
 /**
  * Authenticated chronological timeline view displaying all user notes newest to oldest
- * via `NoteList`, with a slide-in editor panel when a note is selected.
+ * via `NoteList`, opening the shared `SideBar` when a note is selected.
  *
  * @returns {import('react').JSX.Element | null} Timeline view, or `null` when unauthenticated.
  */
@@ -31,8 +31,8 @@ export default function Timeline() {
   const { token } = useAccount()
   const { notes, selectedNote, setNote, fetchAllNotes } = useUserData()
 
-  const [isClosingPanel, setClosingPanel] = useState(false)
-  const closePanelTimerRef = useRef(null)
+  const [isClosingSidebar, setClosingSidebar] = useState(false)
+  const closeSidebarTimerRef = useRef(null)
 
   useEffect(() => {
     if (!token) return
@@ -41,8 +41,8 @@ export default function Timeline() {
 
   useEffect(() => {
     return () => {
-      if (closePanelTimerRef.current !== null) {
-        window.clearTimeout(closePanelTimerRef.current)
+      if (closeSidebarTimerRef.current !== null) {
+        window.clearTimeout(closeSidebarTimerRef.current)
       }
       setNote(null)
     }
@@ -50,33 +50,33 @@ export default function Timeline() {
 
   const sortedNotes = useMemo(() => sortNotesNewestFirst(notes), [notes])
 
-  const finishClosePanel = useCallback(() => {
-    if (closePanelTimerRef.current !== null) {
-      window.clearTimeout(closePanelTimerRef.current)
-      closePanelTimerRef.current = null
+  const finishCloseSidebar = useCallback(() => {
+    if (closeSidebarTimerRef.current !== null) {
+      window.clearTimeout(closeSidebarTimerRef.current)
+      closeSidebarTimerRef.current = null
     }
-    setClosingPanel(false)
+    setClosingSidebar(false)
     setNote(null)
   }, [setNote])
 
-  const handleClosePanel = useCallback(() => {
+  const handleCloseSidebar = useCallback(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finishClosePanel()
+      finishCloseSidebar()
       return
     }
-    setClosingPanel(true)
-    if (closePanelTimerRef.current !== null) {
-      window.clearTimeout(closePanelTimerRef.current)
+    setClosingSidebar(true)
+    if (closeSidebarTimerRef.current !== null) {
+      window.clearTimeout(closeSidebarTimerRef.current)
     }
-    closePanelTimerRef.current = window.setTimeout(finishClosePanel, 180)
-  }, [finishClosePanel])
+    closeSidebarTimerRef.current = window.setTimeout(finishCloseSidebar, 180)
+  }, [finishCloseSidebar])
 
   const handleSelectNote = useCallback(() => {
-    if (closePanelTimerRef.current !== null) {
-      window.clearTimeout(closePanelTimerRef.current)
-      closePanelTimerRef.current = null
+    if (closeSidebarTimerRef.current !== null) {
+      window.clearTimeout(closeSidebarTimerRef.current)
+      closeSidebarTimerRef.current = null
     }
-    setClosingPanel(false)
+    setClosingSidebar(false)
   }, [])
 
   if (!token) return null
@@ -112,48 +112,17 @@ export default function Timeline() {
         )}
       </div>
 
-      <div className={`sidebar-slot ${hasSelectedNote && !isClosingPanel ? 'sidebar-slot-open' : ''}`}>
+      <div className={`sidebar-slot ${hasSelectedNote && !isClosingSidebar ? 'sidebar-slot-open' : ''}`}>
         {hasSelectedNote && (
-          <aside
-            onAnimationEnd={(event) => {
-              if (isClosingPanel && event.target === event.currentTarget) {
-                finishClosePanel()
-              }
-            }}
-            className={`glass-elevated ${
-              isClosingPanel ? 'sidebar-exit' : 'sidebar-enter'
-            } absolute inset-x-0 bottom-0 z-30 flex max-h-[80%] flex-col overflow-hidden rounded-[2rem] p-5 lg:relative lg:inset-x-auto lg:bottom-auto lg:z-20 lg:max-h-full lg:w-96 lg:shrink-0 lg:self-start`}
-          >
-            <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-700">
-                  Selected Note
-                </p>
-                <h2 className="text-xl font-semibold tracking-tight text-slate-900">
-                  {selectedNote.date}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                aria-label="Close note panel"
-                onClick={handleClosePanel}
-                className="glass-btn h-8 w-8 rounded-full text-sm font-semibold text-slate-600"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="glass-scroll -mx-1.5 min-h-0 flex-1 overflow-y-auto px-1.5 py-1">
-              <NoteForm
-                key={`note-${selectedNote.id}`}
-                note={selectedNote}
-                currentDate={selectedNote.date}
-                noteStatus={false}
-                setNoteStatus={() => {}}
-              />
-            </div>
-          </aside>
+          <SideBar
+            date={selectedNote.date}
+            headingLabel="Selected Note"
+            showDateNotes={false}
+            showNewNoteButton={false}
+            isClosing={isClosingSidebar}
+            onClose={handleCloseSidebar}
+            onCloseComplete={finishCloseSidebar}
+          />
         )}
       </div>
     </div>

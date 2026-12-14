@@ -1,4 +1,4 @@
-import { NavLink, Link } from 'react-router'
+import { NavLink } from 'react-router'
 
 import useAccount from '../../context/useAccount'
 

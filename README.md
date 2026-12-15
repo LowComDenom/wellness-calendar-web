@@ -48,7 +48,7 @@ All data persistence, user accounts, and API endpoints live in the separate **Ba
 - [x] Timeline view
 - [ ] Goals
 - [ ] Stats and charts
-- [ ] Search
+- [x] Search
 - [ ] Pinned notes
 
 ### 2.0: Customization and Convenience

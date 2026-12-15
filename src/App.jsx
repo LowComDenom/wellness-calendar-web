@@ -8,6 +8,7 @@ import Register from "./screen/user/Register"
 import Landing from "./screen/Landing"
 import Calendar from "./screen/calendar/Calendar"
 import Timeline from "./screen/timeline/Timeline"
+import Search from "./screen/search/Search"
 
 /**
  * Route guard that renders nested routes when authenticated or redirects to `/login`.
@@ -34,6 +35,7 @@ function App() {
         <Route element={<RequiresAuth />}>
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/timeline" element={<Timeline />} />
+          <Route path="/search" element={<Search />} />
         </Route>
         <Route path="*" element={<Err404 />} />
       </Route>

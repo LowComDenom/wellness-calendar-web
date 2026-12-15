@@ -1,9 +1,11 @@
 import { Link, NavLink } from 'react-router'
 
 import useAccount from '../../context/useAccount'
+import SearchBar from '../search/SearchBar'
 
 /**
- * Auth-aware top navigation bar displaying links for Home, Calendar, Timeline, Sign In, Register, and Log out.
+ * Auth-aware top navigation bar displaying links for Home, Calendar, Timeline, a note search bar,
+ * Sign In, Register, and Log out.
  *
  * @returns {import('react').JSX.Element} Header navigation element.
  */
@@ -12,10 +14,10 @@ export function TopBar() {
 
   return (
     <header className="relative z-30 shrink-0 px-4 pb-1 pt-3 sm:px-6">
-      <nav className="glass-elevated mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full px-4 py-2 sm:px-6">
+      <nav className="glass-elevated mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2.5 rounded-3xl px-4 py-2 sm:flex-nowrap sm:rounded-full sm:px-6">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-900 sm:text-base"
+          className="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-900 sm:text-base"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/85 via-violet-500/80 to-teal-400/85 text-white shadow-sm ring-1 ring-white/70">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -23,10 +25,12 @@ export function TopBar() {
               <path d="M8 2v4M16 2v4M3 10h18" />
             </svg>
           </span>
-          <span className="hidden sm:inline">Wellness Calendar</span>
+          <span className="hidden md:inline">Wellness Calendar</span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        {token && <SearchBar />}
+
+        <div className="flex shrink-0 items-center gap-2">
           <NavButton to="/" end>Home</NavButton>
           {token ? (
             <>

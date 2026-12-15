@@ -2,15 +2,17 @@ import { Outlet, useLocation } from "react-router"
 
 import { TopBar, Footer } from "./Navigation"
 
+const FOOTER_HIDDEN_ROUTES = new Set(["/calendar", "/timeline", "/search"])
+
 /**
  * Shared full-viewport page shell with persistent top navigation, scrollable main content,
- * and a footer hidden on the `/calendar` route.
+ * and a footer hidden on the `/calendar`, `/timeline`, and `/search` routes.
  *
  * @returns {import('react').JSX.Element} Page layout wrapper.
  */
 export default function Layout() {
   const { pathname } = useLocation()
-  const hideFooter = pathname.replace(/\/+$/, "") === "/calendar"
+  const hideFooter = FOOTER_HIDDEN_ROUTES.has(pathname.replace(/\/+$/, ""))
 
   return (
     <div className="glass-canvas relative flex h-dvh flex-col overflow-hidden">

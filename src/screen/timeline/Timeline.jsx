@@ -86,11 +86,8 @@ export default function Timeline() {
   return (
     <div className="relative mx-auto flex h-full w-full max-w-[74rem] items-start justify-center">
       <div className="glass-scroll flex h-full min-h-0 w-full max-w-3xl flex-1 flex-col gap-4 overflow-y-auto px-2 pb-6 pt-1">
-        <div className="glass-elevated sticky top-0 z-20 flex shrink-0 items-center justify-between gap-3 rounded-full px-5 py-2.5">
-          <h1 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
-            Timeline
-          </h1>
-          <span className="glass-subtle rounded-full px-3 py-1 text-xs font-semibold text-indigo-700">
+        <div className="glass-elevated sticky top-0 z-20 flex shrink-0 items-center justify-center self-center rounded-full px-4 py-2">
+          <span className="text-xs font-semibold text-indigo-700 sm:text-sm">
             {sortedNotes.length} {sortedNotes.length === 1 ? 'note' : 'notes'}
           </span>
         </div>

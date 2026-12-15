@@ -44,10 +44,20 @@ function formatTimeDisplay(value) {
  * @param {string} [props.date] - Optional ISO date (`YYYY-MM-DD`) displayed when shown outside a single-date sidebar.
  * @param {string} [props.description] - Optional note description.
  * @param {Array<{ title: string, value: string }>} [props.fields] - Structured category fields.
+ * @param {boolean} [props.isTopResult=false] - Highlights the card with a golden halo as the top search match.
  * @param {() => void} [props.onSelect] - Optional callback invoked before loading the full note.
  * @returns {import('react').JSX.Element} Clickable note preview button.
  */
-export default function NotePreview({ id, title, type, date, description, fields, onSelect }) {
+export default function NotePreview({
+  id,
+  title,
+  type,
+  date,
+  description,
+  fields,
+  isTopResult = false,
+  onSelect,
+}) {
   const { fetchNote, selectedNote } = useUserData()
   const { token } = useAccount()
 
@@ -77,9 +87,15 @@ export default function NotePreview({ id, title, type, date, description, fields
         fetchNote(token, id)
       }}
       className={`glass-subtle w-full rounded-2xl p-3.5 text-left transition-all duration-150 cursor-pointer ${
+        isTopResult ? 'glass-top-result ' : ''
+      }${
         isSelected
-          ? 'ring-2 ring-inset ring-indigo-500/75 border-indigo-400/70 bg-white/80 shadow-sm'
-          : 'hover:-translate-y-0.5 hover:bg-white/65'
+          ? isTopResult
+            ? 'ring-2 ring-inset ring-amber-500/80'
+            : 'ring-2 ring-inset ring-indigo-500/75 border-indigo-400/70 bg-white/80 shadow-sm'
+          : isTopResult
+            ? 'hover:-translate-y-0.5'
+            : 'hover:-translate-y-0.5 hover:bg-white/65'
       }`}
     >
       {date && (

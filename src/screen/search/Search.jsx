@@ -89,7 +89,12 @@ export default function Search() {
 
         {orderedNotes.length > 0 ? (
           <div className="glass-surface rounded-[2rem] p-4 sm:p-6">
-            <NoteList notes={orderedNotes} showDate onSelectNote={handleSelectNote} />
+            <NoteList
+              notes={orderedNotes}
+              showDate
+              highlightFirst={Boolean(query)}
+              onSelectNote={handleSelectNote}
+            />
           </div>
         ) : (
           <div className="glass-surface flex flex-col items-center justify-center gap-3 rounded-[2rem] p-10 text-center">

@@ -324,6 +324,21 @@
     color: #075985;
   }
 
+  /* Luminous golden halo for the top search result */
+  .glass-top-result {
+    border-color: rgba(245, 190, 56, 0.85);
+    background: linear-gradient(
+      145deg,
+      rgba(255, 251, 235, 0.78) 0%,
+      rgba(254, 243, 199, 0.42) 100%
+    );
+    box-shadow:
+      0 0 0 2px rgba(251, 191, 36, 0.45),
+      0 0 24px rgba(245, 158, 11, 0.36),
+      0 6px 18px rgba(217, 119, 6, 0.16),
+      inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  }
+
   /* Subtle glass scrollbars */
   .glass-scroll::-webkit-scrollbar {
     width: 8px;

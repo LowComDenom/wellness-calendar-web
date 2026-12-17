@@ -9,6 +9,10 @@ All data persistence, user accounts, and API endpoints live in the separate **Ba
 | **Web Client** *(this repo)* | [LowComDenom/wellness-calendar-web](https://github.com/LowComDenom/wellness-calendar-web) | React single-page web application |
 | **Backend API** | [LowComDenom/wellness-calendar](https://github.com/LowComDenom/wellness-calendar) | Express REST API, JWT auth, PostgreSQL schema |
 
+![Landing view](/screenshots/0-2_landing.png)
+
+![Calendar view](/screenshots/0-2_calendar.png)
+
 ## How to Run
 
 ### Prerequisites

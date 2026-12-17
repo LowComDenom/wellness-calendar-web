@@ -17,6 +17,7 @@ export function TopBar() {
       <nav className="glass-elevated mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2.5 rounded-3xl px-4 py-2 sm:flex-nowrap sm:rounded-full sm:px-6">
         <Link
           to="/"
+          aria-label="Wellness Calendar Home"
           className="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-900 sm:text-base"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/85 via-violet-500/80 to-teal-400/85 text-white shadow-sm ring-1 ring-white/70">
@@ -25,7 +26,6 @@ export function TopBar() {
               <path d="M8 2v4M16 2v4M3 10h18" />
             </svg>
           </span>
-          <span className="hidden md:inline">Wellness Calendar</span>
         </Link>
 
         {token && <SearchBar />}
